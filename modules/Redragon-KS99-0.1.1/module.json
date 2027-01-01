@@ -1,0 +1,178 @@
+{
+  "id": "twoinhub.keyboard.redragon.ks99",
+  "displayName": {
+    "zh": "红龙 KS99",
+    "en": "Redragon KS99"
+  },
+  "description": {
+    "zh": "红龙 KS99 键盘功能模块，支持 USB 有线 / 2.4G 无线双模连接。",
+    "en": "Keyboard feature module for the Redragon KS99 with USB wired / 2.4G wireless dual-mode support."
+  },
+  "version": "0.1.1",
+  "sdk": "1.0",
+  "kind": "keyboard",
+  "enabled": true,
+  "capabilities": [
+    "lighting",
+    "perkey",
+    "remap",
+    "macro",
+    "settings",
+    "backgroundOutput"
+  ],
+  "capabilityDetails": [
+    {
+      "label": "灯光配置",
+      "value": "灯光配置",
+      "tags": [
+        "14 种灯效",
+        "逐键定色",
+        "音乐律动",
+        "GIF 灯效"
+      ]
+    },
+    {
+      "label": "按键指派",
+      "value": "按键指派",
+      "tags": [
+        "四层映射",
+        "读取恢复",
+        "写入键盘"
+      ]
+    },
+    {
+      "label": "宏编辑",
+      "value": "宏编辑",
+      "tags": [
+        "键鼠录制",
+        "三种触发",
+        "同步宏表"
+      ]
+    },
+    {
+      "label": "键盘设置",
+      "value": "键盘设置",
+      "tags": [
+        "Tap 双击",
+        "休眠 / 去抖",
+        "WASD / Win 锁",
+        "MAC 预览"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "label": "适配设备",
+      "value": "红龙 KS99 · 99 键 · 126 灯位"
+    },
+    {
+      "label": "连接方式",
+      "value": "USB 有线 / 2.4G 无线"
+    }
+  ],
+  "openSource": [
+    {
+      "name": "React / React DOM",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates",
+      "url": "https://github.com/facebook/react"
+    },
+    {
+      "name": "Radix UI Primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 WorkOS",
+      "url": "https://github.com/radix-ui/primitives"
+    },
+    {
+      "name": "Lucide Icons (lucide-react)",
+      "license": "ISC",
+      "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "note": "部分图标源自 Feather，MIT License，Copyright (c) 2013-present Cole Bemis",
+      "url": "https://github.com/lucide-icons/lucide"
+    }
+  ],
+  "frontend": {
+    "entry": "frontend/keyboard.js",
+    "style": "frontend/keyboard.css"
+  },
+  "backend": {
+    "entry": "backend/backend.cjs"
+  },
+  "presentation": {
+    "defaultSkinIndex": 1,
+    "skins": [
+      {
+        "name": "梅染紫",
+        "color": "#c9a7d8",
+        "img": "assets/skins/0.webp",
+        "blurb": "梅染紫 · 樱桃粉紫配色"
+      },
+      {
+        "name": "白紫",
+        "color": "#8f7fb8",
+        "img": "assets/skins/1.webp",
+        "blurb": "白紫撞色 · 默认配色"
+      },
+      {
+        "name": "渐变蓝",
+        "color": "#8ec7e8",
+        "img": "assets/skins/2.webp",
+        "blurb": "渐变蓝 · 清透冰川"
+      },
+      {
+        "name": "白红",
+        "color": "#d85a6a",
+        "img": "assets/skins/3.webp",
+        "blurb": "白红撞色 · 活力主题"
+      },
+      {
+        "name": "玄青黑",
+        "color": "#2f3440",
+        "img": "assets/skins/4.webp",
+        "blurb": "玄青黑 · 玄墨动漫主题"
+      },
+      {
+        "name": "蓝白",
+        "color": "#3f5b7c",
+        "img": "assets/skins/5.webp",
+        "blurb": "蓝白 · 藏蓝撞色"
+      },
+      {
+        "name": "白蓝",
+        "color": "#e8e4da",
+        "img": "assets/skins/6.webp",
+        "blurb": "白蓝 · 奶白藏蓝"
+      }
+    ]
+  },
+  "permissions": [
+    "hid.read",
+    "hid.write",
+    "storage.self"
+  ],
+  "identification": {
+    "scheme": "sinowealth-g5-psd.v1",
+    "claims": {
+      "258A:010C": "030000000120",
+      "3554:FA09": "030000000120"
+    }
+  },
+  "hidFilters": [
+    {
+      "vendorId": "0x258A",
+      "productId": "0x010C",
+      "usagePage": "0xFF00",
+      "usage": "0x01",
+      "role": "command",
+      "required": true
+    },
+    {
+      "vendorId": "0x3554",
+      "productId": "0xFA09",
+      "usagePage": "0xFF02",
+      "usage": "0x02",
+      "role": "command",
+      "required": true
+    }
+  ]
+}

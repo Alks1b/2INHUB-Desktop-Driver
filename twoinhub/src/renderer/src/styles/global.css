@@ -1,0 +1,367 @@
+@import "./tokens.css";
+@import "./ui.css";
+@import "./shell.css";
+@import "./home.css";
+@import "./home-orb.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* Custom monochrome keyboard focus ring. Chromium's default focus ring uses the
+   Windows system accent color (often yellow/orange), so replace it with our own
+   token color: only keyboard-initiated (:focus-visible) focus shows the ring, and
+   pointer clicks keep the clean look. Components with their own inset ring (switch,
+   slider) override this locally. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* ---------- App frame & backdrop ---------- */
+
+.app-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-inset);
+  color: var(--ink-700);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-soft), color 140ms var(--ease-soft),
+    transform 140ms var(--ease-out), box-shadow 140ms var(--ease-soft);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-inset-strong);
+  color: var(--ink-900);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.32);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  color: #ffffff;
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.btn--lg {
+  height: 42px;
+  padding: 0 24px;
+  font-size: var(--fs-base);
+  border-radius: 14px;
+}
+
+/* ---------- Popover (Radix) ---------- */
+
+.popover {
+  z-index: 90;
+  min-width: 248px;
+  max-width: 320px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(22px) saturate(1.4);
+  color: var(--ink-800);
+  font-size: var(--fs-sm2);
+  animation: popIn 160ms var(--ease-out);
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+
+.popover__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.popover__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  color: var(--ink-600);
+}
+
+.popover__row strong {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.popover__note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-500);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Toasts ---------- */
+
+.toast-viewport {
+  position: fixed;
+  left: 18px;
+  top: 78px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 268px;
+  max-width: calc(100vw - 36px);
+  pointer-events: none;
+}
+
+.toast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.84);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
+  animation: toastIn 180ms var(--ease-out);
+}
+
+.toast__dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c9cbcd;
+}
+
+.toast__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast--success .toast__dot {
+  background: #47d18a;
+}
+
+.toast--error .toast__dot {
+  background: #ff7a70;
+}
+
+.toast-toggle {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.62);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  line-height: 1;
+  backdrop-filter: blur(12px);
+  transition: background-color 140ms var(--ease-soft), color 140ms var(--ease-soft),
+    transform 110ms var(--ease-out);
+}
+
+.toast-toggle:hover {
+  background: rgba(0, 0, 0, 0.78);
+  color: #ffffff;
+}
+
+.toast-toggle:active {
+  transform: scale(0.98);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+  .ui-tooltip[data-state="delayed-open"],
+  .ui-tooltip[data-state="instant-open"],
+  .ui-tooltip[data-state="closed"] {
+    animation: none;
+  }
+}
+
+/* ---------- Scrollbar ---------- */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.24);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Performance mode (设置 → 基础设置): suppress page animations/transitions and glass blur. */
+:root[data-reduce-motion="true"] {
+  --theme-glass-blur: 0px !important;
+  --theme-glass-sat: 1 !important;
+}
+
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

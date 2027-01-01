@@ -1,0 +1,242 @@
+import {
+  KEYBOARD_KEY_SLOTS,
+  KEYBOARD_LAYOUT_HEIGHT,
+  KEYBOARD_LAYOUT_WIDTH,
+  KEYBOARD_LED_COUNT,
+} from '@shared/keyboard-layout'
+import type { LayerId } from '@shared/config'
+import { KEYBOARD_MODULE_ID } from '@shared/module'
+
+const MODULE_ASSET_BASE = `twoinhub-module://${encodeURIComponent(KEYBOARD_MODULE_ID)}/`
+
+/** Canonical 凌豹K108Pro layout: [raw, x, y, w, h, led] in key units. */
+export const LAYOUT_WIDTH = KEYBOARD_LAYOUT_WIDTH
+export const LAYOUT_HEIGHT = KEYBOARD_LAYOUT_HEIGHT
+export const LED_COUNT = KEYBOARD_LED_COUNT
+
+
+const LABEL_MAP: Record<string, string> = {
+  Backspace: 'Back',
+  Print: 'PrtSc',
+  ScrollLk: 'ScrLk',
+  CapsLock: 'Caps',
+  Insert: 'Ins',
+  Delete: 'Del',
+  PgUp: 'PgUp',
+  PgDn: 'PgDn',
+  NumLock: 'Num',
+  'Num /': '/',
+  'Num*': '*',
+  'Num-': '−',
+  'Num+': '+',
+  'Num .': '.',
+  'Num Enter': 'Enter',
+  Num0: '0',
+  Num1: '1',
+  Num2: '2',
+  Num3: '3',
+  Num4: '4',
+  Num5: '5',
+  Num6: '6',
+  Num7: '7',
+  Num8: '8',
+  Num9: '9',
+  Up: '↑',
+  Down: '↓',
+  Left: '←',
+  Right: '→',
+  LShift: 'Shift',
+  RShift: 'Shift',
+  LCtrl: 'Ctrl',
+  RCtrl: 'Ctrl',
+  LWin: 'Win',
+  LAlt: 'Alt',
+}
+
+export type KeyLabelClass = '' | 'small' | 'tiny'
+
+export interface KeyDef {
+  id: string
+  index: number
+  raw: string
+  label: string
+  x: number
+  y: number
+  w: number
+  h: number
+  led: number
+  /** normalized center */
+  u: number
+  v: number
+  du: number
+  dv: number
+  dist: number
+  angle: number
+  hNorm: number
+  labelClass: KeyLabelClass
+}
+
+function labelClassFor(raw: string): KeyLabelClass {
+  if (raw.length >= 8) return 'tiny'
+  if (raw.length >= 5 || raw === 'Space' || raw === 'Enter') return 'small'
+  return ''
+}
+
+export const KEYS: KeyDef[] = KEYBOARD_KEY_SLOTS.map(([raw, x, y, w, h, led], index) => {
+  const label = LABEL_MAP[raw] || raw
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const u = cx / LAYOUT_WIDTH
+  const v = cy / LAYOUT_HEIGHT
+  const du = u * 2 - 1
+  const dv = 1 - v * 2
+  return {
+    id: 'k' + index,
+    index,
+    raw,
+    label,
+    x,
+    y,
+    w,
+    h,
+    led,
+    u,
+    v,
+    du,
+    dv,
+    dist: Math.sqrt(du * du + dv * dv) / 1.18,
+    angle: (Math.atan2(dv, du) / (Math.PI * 2) + 1) % 1,
+    hNorm: Math.min(1, Math.max(0, (0.9 - v) / 0.74)),
+    labelClass: labelClassFor(raw),
+  }
+})
+
+export const KEY_BY_ID: Record<string, KeyDef> = Object.fromEntries(KEYS.map((k) => [k.id, k]))
+export const KEY_BY_LED: Record<number, KeyDef> = Object.fromEntries(KEYS.map((k) => [k.led, k]))
+
+export interface SkinDef {
+  name: string
+  color: string
+  img: string
+  blurb: string
+}
+
+export const SKINS: SkinDef[] = [
+  { name: '原厂银', color: '#c8c9d4', img: `${MODULE_ASSET_BASE}assets/skins/0.webp`, blurb: 'K108 PRO · 浅银原厂配色' },
+]
+
+// 旧版 ColorSwatch 原始预设色值（KeyboardViewModel / GifEditorViewModel.Brush）。
+export const PALETTE = [
+  { name: '红', hex: '#FF0000' },
+  { name: '橙', hex: '#FF8000' },
+  { name: '黄', hex: '#FFFF00' },
+  { name: '绿', hex: '#00FF00' },
+  { name: '青', hex: '#00FFFF' },
+  { name: '蓝', hex: '#0000FF' },
+  { name: '紫', hex: '#8000FF' },
+  { name: '白', hex: '#FFFFFF' },
+]
+
+export const COLOR_SCHEMES = [
+  { name: '彩虹', hue0: 0.0, hue1: 1.0, sat: 1.0 },
+  { name: '海洋', hue0: 0.5, hue1: 0.63, sat: 0.85 },
+  { name: '霓虹', hue0: 0.76, hue1: 0.96, sat: 1.0 },
+  { name: '日落', hue0: 0.02, hue1: 0.13, sat: 0.95 },
+  { name: '森林', hue0: 0.22, hue1: 0.42, sat: 0.9 },
+  { name: '冰蓝', hue0: 0.46, hue1: 0.6, sat: 0.55 },
+  { name: '紫罗兰', hue0: 0.7, hue1: 0.86, sat: 0.8 },
+  { name: '火焰', hue0: 0.96, hue1: 1.1, sat: 1.0 },
+]
+
+export type EffectIconName =
+  | 'sun'
+  | 'wind'
+  | 'zap'
+  | 'droplet'
+  | 'radar'
+  | 'star'
+  | 'waves'
+  | 'ripple'
+  | 'sparkles'
+  | 'activity'
+  | 'rainbow'
+  | 'fan'
+  | 'flower'
+
+export const TINTABLE_EFFECTS: { id: string; name: string; desc: string; icon: EffectIconName }[] = [
+  { id: '1', name: '静态恒亮', desc: '单色整盘恒亮，多彩为固定随机彩色块', icon: 'sun' },
+  { id: '2', name: '单点亮', desc: '按下的按键点亮，松开后熄灭', icon: 'sparkles' },
+  { id: '3', name: '单熄灭', desc: '整盘常亮，按下的按键短暂熄灭', icon: 'droplet' },
+  { id: '4', name: '繁星点点', desc: '暗色底随机位置亮起星点并闪烁，多彩随机色', icon: 'star' },
+  { id: '5', name: '漫天飞舞', desc: '随机彩色光点从四周向中心飞舞', icon: 'wind' },
+  { id: '7', name: '动态呼吸', desc: '整盘明暗呼吸，色块固定约 4 秒一周期', icon: 'wind' },
+  { id: '9', name: '彩泉涌动', desc: '彩色光流自下而上涌出，多彩随机彩色块', icon: 'waves' },
+  { id: '10', name: '多彩纵横', desc: '彩色光带横向交错流动，支持切换灯光方向', icon: 'waves' },
+  { id: '11', name: '随波逐流', desc: '多彩为斜向流动色带，单色为明暗波浪，支持切换灯光方向', icon: 'ripple' },
+  { id: '12', name: '峰回路转', desc: '折线光带在键阵中来回转折，支持切换灯光方向', icon: 'activity' },
+  { id: '13', name: '一触即发', desc: '待机熄灭，按下后沿该键所在行向左右点亮', icon: 'zap' },
+  { id: '14', name: '一石二鸟', desc: '按下后从该点向两侧扩散两道波纹', icon: 'radar' },
+  { id: '15', name: '涟漪扩散', desc: '待机熄灭，按下后从该键向外扩散至整盘', icon: 'radar' },
+  { id: '16', name: '川流不息', desc: '亮色条带逐行流动，多彩彩色块，支持切换灯光方向', icon: 'waves' },
+  { id: '17', name: '重峦叠嶂', desc: '多层明暗条带层叠起伏，支持切换灯光方向', icon: 'waves' },
+  { id: '18', name: '斜风细雨', desc: '多列雨点斜向随机下落，经过的键短暂点亮，支持切换灯光方向', icon: 'droplet' },
+  { id: '19', name: '来回穿梭', desc: '亮色光带在键阵中来回往返', icon: 'ripple' },
+]
+
+export const FIXED_EFFECTS: { id: string; name: string; desc: string; icon: EffectIconName }[] = [
+  { id: '6', name: '百花争艳', desc: '多彩花色自中心向四周绽放（仅多彩，色彩固定）', icon: 'flower' },
+  { id: '8', name: '光谱循环', desc: '整盘色彩循环流动（仅多彩，色彩固定）', icon: 'rainbow' },
+]
+
+export const DIRECTION_EFFECT_IDS = new Set(['6', '8', '10', '11', '12', '16', '18'])
+
+export const MUSIC_PATTERNS = [
+  { id: 'm01', name: '声浪拾级', desc: '频段光柱自下而上生长' },
+  { id: 'm05', name: '一石千浪', desc: '光环自中心周期扩散，低频更亮' },
+  { id: 'm11', name: '双生声柱', desc: '频谱柱沿中线左右对称生长' },
+  { id: 'm12', name: '声压刻度', desc: '整盘随响度自下而上点亮，顶部白边' },
+  { id: 'x03', name: '声呐扫掠', desc: '扫描线绕中心旋转，扫过留余晖' },
+  { id: 'x04', name: '鼓点星火', desc: '鼓点随机点亮一批键并快速衰减' },
+  { id: 'x06', name: '中心迸发', desc: '光域自中心涌出，重拍更亮更大' },
+  { id: 'x07', name: '左隅声涌', desc: '左下角起势的对角扩散，边缘更亮' },
+  { id: 'x11', name: '流光暗涌', desc: '正弦波干涉成流动色块，声压提对比' },
+  { id: 'x12', name: '双潮相击', desc: '频谱柱从两侧向中生长，拍点抬亮' },
+  { id: 'x13', name: '燎原焰舞', desc: '底部火焰向上蔓延，低频与鼓点助燃' },
+  { id: 'x14', name: '鼓点落格', desc: '鼓点随机位置冒出彩色方块并衰减' },
+  { id: 'x15', name: '流光巡行', desc: '亮棒左右往返，扫过留余晖' },
+]
+
+export const LAYER_DEFS: { id: LayerId; name: string; short: string; color: string; desc: string }[] = [
+  { id: 'default', name: '默认', short: '默认', color: '#2f3133', desc: '日常按键映射' },
+  { id: 'fn1', name: 'FN', short: 'FN', color: '#5d6063', desc: '按住 FN 时生效' },
+]
+
+export const SLEEP_OPTIONS = [
+  { label: '不休眠', units: 0 },
+  { label: '1 分钟', units: 1 },
+  { label: '5 分钟', units: 2 },
+  { label: '30 分钟', units: 3 },
+]
+
+export const DEBOUNCE_LEVELS = [
+  { level: 1, label: '1 档 · 低' },
+  { level: 2, label: '2 档 · 标准' },
+  { level: 3, label: '3 档 · 高' },
+]
+
+export const RESPONSE_LEVELS = DEBOUNCE_LEVELS
+
+
+
+export const GIF_BUILTINS = [
+  { id: 'builtin-heart', name: '爱心涟漪', pattern: 'heart', frames: 16, delayMs: 80 },
+  { id: 'builtin-aurora', name: '极光脉冲', pattern: 'aurora', frames: 18, delayMs: 90 },
+  { id: 'builtin-rain', name: '像素雨', pattern: 'rain', frames: 18, delayMs: 70 },
+  { id: 'builtin-wave', name: '彩虹波纹', pattern: 'rainbow', frames: 16, delayMs: 80 },
+] as const
+
+export type GifPattern = (typeof GIF_BUILTINS)[number]['pattern']
+
+export const GIF_LABEL = Object.fromEntries(GIF_BUILTINS.map((g) => [g.id, g.name])) as Record<string, string>
+
+export const WORKSHOP_PALETTE = ['#FF3B30', '#FF8A3D', '#FFD43B', '#32D583', '#22D3EE', '#4C8DFF', '#9B6BFF', '#FF4D8D']

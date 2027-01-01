@@ -1,0 +1,1707 @@
+/* ==========================================================================
+   My Profiles (我的配置) — ported from 原型/我的配置-Demo.html
+   Scoped with .profiles-page / .pf-* prefixes so nothing leaks into the shell.
+   Surfaces use theme tokens (--gp-*, --ink-*) so light / dark both work.
+   ========================================================================== */
+
+.profiles-page,
+.pf-tray,
+.pf-modal-backdrop {
+  --pf-tile-bg: rgba(255, 255, 255, 0.8);
+  --pf-tile-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.94), rgba(244, 247, 254, 0.84));
+  --pf-tile-edge: rgba(255, 255, 255, 0.86);
+  --pf-tile-shadow: 0 14px 28px -24px rgba(40, 50, 80, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --pf-tile-hover-shadow: 0 22px 34px -24px rgba(40, 50, 80, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --pf-soft-bg: rgba(70, 84, 118, 0.055);
+  --pf-soft-edge: rgba(255, 255, 255, 0.55);
+  --pf-soft-ink: #767c87;
+  --pf-selected-bg: rgba(255, 255, 255, 0.97);
+  --pf-selected-ring: #1b1c1d;
+  --pf-config-bg: linear-gradient(160deg, rgba(246, 248, 254, 0.9), rgba(237, 242, 252, 0.8));
+  --pf-cover-bg: rgba(255, 255, 255, 0.62);
+  --pf-cover-edge: rgba(255, 255, 255, 0.86);
+  --pf-modal-bg: linear-gradient(158deg, rgba(255, 255, 255, 0.97), rgba(252, 252, 254, 0.95));
+  --pf-modal-edge: rgba(255, 255, 255, 0.9);
+  --pf-input-bg: rgba(255, 255, 255, 0.66);
+  --pf-row-bg: rgba(255, 255, 255, 0.52);
+  --pf-row-edge: rgba(255, 255, 255, 0.74);
+  --pf-rule: rgba(46, 56, 78, 0.1);
+  --pf-danger: #c73a2f;
+  --pf-success: #17945a;
+  --pf-card-size: 150px;
+}
+
+:root[data-theme="dark"] .profiles-page,
+:root[data-theme="dark"] .pf-tray,
+:root[data-theme="dark"] .pf-modal-backdrop {
+  --pf-tile-bg: rgba(255, 255, 255, 0.07);
+  --pf-tile-bg-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.07));
+  --pf-tile-edge: rgba(255, 255, 255, 0.12);
+  --pf-tile-shadow: 0 14px 28px -24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --pf-tile-hover-shadow: 0 22px 34px -24px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --pf-soft-bg: rgba(255, 255, 255, 0.06);
+  --pf-soft-edge: rgba(255, 255, 255, 0.1);
+  --pf-soft-ink: var(--ink-400);
+  --pf-selected-bg: rgba(255, 255, 255, 0.16);
+  --pf-selected-ring: #f3f4f6;
+  --pf-config-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.06));
+  --pf-cover-bg: rgba(255, 255, 255, 0.08);
+  --pf-cover-edge: rgba(255, 255, 255, 0.14);
+  --pf-modal-bg: var(--gp-popover-bg, #1b1e26);
+  --pf-modal-edge: rgba(255, 255, 255, 0.12);
+  --pf-input-bg: rgba(255, 255, 255, 0.07);
+  --pf-row-bg: rgba(255, 255, 255, 0.05);
+  --pf-row-edge: rgba(255, 255, 255, 0.1);
+  --pf-rule: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Full-screen overlay (stacked on the current page, same layer pattern as 功能中心) ── */
+
+.profiles-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--topbar-height) + 8px) 0 14px;
+  background: rgba(240, 244, 250, 0.72);
+  -webkit-backdrop-filter: blur(42px) saturate(1.25);
+  backdrop-filter: blur(42px) saturate(1.25);
+  overflow: hidden;
+  animation: pfOverlayIn 260ms var(--ease-out) both;
+}
+
+:root[data-theme="dark"] .profiles-overlay {
+  background: rgba(11, 13, 18, 0.78);
+}
+
+.profiles-overlay.is-closing {
+  animation: pfOverlayOut 260ms var(--ease-soft) both;
+  pointer-events: none;
+}
+
+/* Opacity-only entrance/exit: the overlay carries a full-screen backdrop blur, and animating
+   transform on it forced Chromium to re-rasterize the blur at a new scale every frame (the
+   「白屏一下」 hitch on open). Fading a single composited layer keeps the frosted backdrop stable. */
+@keyframes pfOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pfOverlayOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ── Page shell ── */
+
+.profiles-page {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink-900);
+}
+
+.pf-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 4px;
+}
+
+.pf-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pf-heading h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink-900);
+}
+
+.pf-heading p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+}
+
+/* ── Main glass panel ── */
+
+.pf-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--gp-panel-bg);
+  border: 1px solid var(--gp-panel-border, transparent);
+  box-shadow: var(--gp-highlight), var(--gp-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-panel-blur, 30px)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-panel-blur, 30px)) saturate(var(--theme-glass-sat, 1.45));
+}
+
+.pf-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 2px;
+}
+
+.pf-upper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 2px 8px 14px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(46, 56, 78, 0.2) transparent;
+}
+
+.pf-upper::-webkit-scrollbar {
+  width: 7px;
+}
+
+.pf-upper::-webkit-scrollbar-thumb {
+  background: rgba(46, 56, 78, 0.18);
+  border-radius: 999px;
+}
+
+.pf-upper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pf-apps-dock {
+  flex: none;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pf-rule);
+}
+
+/* ── Buttons ── */
+
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-900);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s, transform 0.1s;
+}
+
+.pf-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pf-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.pf-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pf-btn--primary {
+  background: linear-gradient(180deg, #2c2e33, #161719);
+  color: #fff;
+  box-shadow: 0 12px 24px -14px rgba(18, 20, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.pf-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #36383e, #1e2023);
+}
+
+.pf-btn--danger {
+  background: linear-gradient(180deg, #d24a3e, #b8372c);
+  color: #fff;
+  box-shadow: 0 12px 24px -14px rgba(18, 20, 24, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pf-btn--danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #dc5a4d, #c14034);
+}
+
+.pf-btn--ghost {
+  background: var(--pf-row-bg);
+  border-color: var(--pf-row-edge);
+  color: var(--ink-700);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.pf-btn--ghost:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.pf-btn--danger-ghost {
+  background: var(--pf-row-bg);
+  border-color: rgba(199, 58, 47, 0.22);
+  color: #b23c32;
+  margin-right: auto;
+}
+
+.pf-btn--danger-ghost:hover:not(:disabled) {
+  background: rgba(255, 245, 244, 0.9);
+}
+
+:root[data-theme="dark"] .pf-btn--danger-ghost:hover:not(:disabled) {
+  background: rgba(199, 58, 47, 0.16);
+}
+
+.pf-btn--sm {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  border-radius: 9px;
+}
+
+.pf-apply-btn {
+  height: 34px;
+  /* Fixed width so the idle label ("一键应用选中配置") and the running label ("正在应用…")
+     occupy the same box — otherwise the header buttons jump when applying starts/ends. */
+  min-width: 152px;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 12.5px;
+}
+
+.pf-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-500);
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s;
+  flex: none;
+  padding: 0;
+}
+
+.pf-icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--ink-900);
+}
+
+.pf-add-app-btn {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-cover-edge);
+  background: var(--pf-cover-bg);
+  color: var(--ink-700);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: background 0.16s, box-shadow 0.16s;
+}
+
+.pf-add-app-btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.pf-add-app-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Rows / sections ── */
+
+.pf-row-section {
+  min-width: 0;
+}
+
+.pf-row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pf-row-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-900);
+  letter-spacing: -0.01em;
+}
+
+/* ── Model blocks ── */
+
+.pf-devices-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 168px;
+  padding: 24px 16px;
+  border-radius: 18px;
+  border: 1px dashed var(--pf-rule);
+  background: var(--pf-row-bg);
+  text-align: center;
+}
+
+.pf-devices-empty__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.pf-devices-empty__sub {
+  font-size: 12px;
+  color: var(--pf-soft-ink);
+}
+
+.pf-model-block + .pf-model-block {
+  margin-top: 16px;
+}
+
+.pf-model-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pf-model-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.pf-model-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--ink-400);
+  white-space: nowrap;
+}
+
+.pf-model-info {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-400);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pf-model-info:hover {
+  background: var(--pf-soft-bg);
+  color: var(--ink-900);
+}
+
+.pf-conn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pf-success);
+  flex: none;
+}
+
+/* ── Horizontal rails ── */
+
+.pf-rail-wrap {
+  position: relative;
+}
+
+.pf-tile-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.pf-tile-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.pf-rail-arrow {
+  display: none;
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid var(--pf-cover-edge);
+  background: var(--surface-hover);
+  color: var(--ink-700);
+  box-shadow: 0 10px 22px -12px rgba(40, 50, 80, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  backdrop-filter: blur(12px);
+}
+
+.pf-rail-arrow svg {
+  transition: transform 0.18s var(--ease-out);
+}
+
+.pf-rail-arrow.is-end svg {
+  transform: rotate(180deg);
+}
+
+.pf-rail-wrap.has-overflow .pf-rail-arrow {
+  display: inline-flex;
+}
+
+.pf-rail-wrap.has-overflow .pf-tile-rail {
+  padding-right: 46px;
+}
+
+/* ── Config tiles ── */
+
+.pf-tile {
+  position: relative;
+  flex: 0 0 var(--pf-card-size);
+  width: var(--pf-card-size);
+  height: var(--pf-card-size);
+  border-radius: 18px;
+  padding: 11px 12px;
+  border: 1px solid var(--pf-tile-edge);
+  background: var(--pf-tile-bg);
+  box-shadow: var(--pf-tile-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: inherit;
+  color: var(--ink-900);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s, background 0.18s,
+    border-color 0.18s;
+}
+
+.pf-tile--plus {
+  background: var(--pf-soft-bg);
+  border-color: var(--pf-soft-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: var(--pf-soft-ink);
+  cursor: pointer;
+}
+
+.pf-tile--plus:hover:not(:disabled) {
+  background: var(--pf-tile-bg);
+  color: var(--ink-900);
+  border-color: var(--pf-tile-edge);
+  box-shadow: var(--pf-tile-shadow);
+}
+
+.pf-tile--plus:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pf-tile--plus.pf-tile--offline {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--pf-soft-bg);
+  border-color: var(--pf-soft-edge);
+}
+
+.pf-tile-plus {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  color: var(--ink-400);
+}
+
+.pf-tile--plus .pf-tile-sub {
+  color: inherit;
+  opacity: 0.78;
+}
+
+.pf-tile-center {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.pf-tile-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-900);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-tile-sub {
+  margin-top: 3px;
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--ink-400);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-tile-check {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid #bcc3cf;
+  background: rgba(255, 255, 255, 0.86);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s, transform 0.12s;
+}
+
+.pf-tile-check svg {
+  stroke-width: 2.8;
+}
+
+.pf-tile-check:hover:not(:disabled) {
+  background: #fff;
+  border-color: #8f97a5;
+}
+
+.pf-tile-check:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pf-tile--config {
+  cursor: grab;
+  background: var(--pf-config-bg);
+  border-color: var(--pf-tile-edge);
+}
+
+.pf-tile--config:active {
+  cursor: grabbing;
+}
+
+.pf-tile--config:hover {
+  transform: translateY(-2px);
+  background: var(--pf-selected-bg);
+  box-shadow: var(--pf-tile-hover-shadow);
+}
+
+.pf-tile--config.is-selected {
+  background: var(--pf-selected-bg);
+  box-shadow: 0 16px 30px -24px rgba(40, 50, 80, 0.5),
+    inset 0 0 0 1.5px var(--pf-selected-ring), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.pf-tile--config.is-selected:hover {
+  transform: translateY(-1px);
+}
+
+.pf-tile--config.is-selected .pf-tile-sub {
+  color: var(--ink-600);
+}
+
+.pf-tile--config.is-selected .pf-tile-check {
+  background: #1b1c1d;
+  border-color: #1b1c1d;
+  color: #fff;
+  box-shadow: 0 4px 10px -4px rgba(20, 22, 26, 0.5);
+}
+
+.pf-tile--config.is-offline {
+  cursor: grab;
+}
+
+.pf-tile--config.is-dragging {
+  opacity: 0.32;
+  transform: none !important;
+}
+
+.pf-tile-foot {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+/* 下发键: a pill (rounded rectangle a touch wider than the 24px round action buttons). */
+.pf-mini-pill {
+  flex: none;
+  height: 24px;
+  min-width: 46px;
+  padding: 0 9px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #2c2e33, #161719);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 12px -8px rgba(18, 20, 24, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.pf-mini-pill:hover:not(:disabled) {
+  background: linear-gradient(180deg, #36383e, #1e2023);
+}
+
+.pf-mini-pill:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.pf-tile-actions {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+
+.pf-mini-round {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid var(--pf-rule);
+  background: var(--pf-cover-bg);
+  color: var(--ink-500);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.pf-mini-round svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Disabled tooltip triggers are wrapped in an anchor span by <Tooltip>; keep the
+   tile checkbox pinned to the corner instead of joining the tile's flex flow. */
+.pf-tile > .ui-tooltip-anchor {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+}
+
+.pf-mini-round:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--ink-900);
+  box-shadow: 0 4px 8px -6px rgba(40, 50, 80, 0.4);
+}
+
+.pf-mini-round:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pf-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(127, 127, 127, 0.22);
+  border-top-color: var(--ink-600);
+  animation: pfSpin 0.7s linear infinite;
+}
+
+.pf-spinner--mini {
+  width: 11px;
+  height: 11px;
+  border-width: 1.6px;
+  border-color: rgba(255, 255, 255, 0.28);
+  border-top-color: #fff;
+}
+
+@keyframes pfSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── App cover cards ── */
+
+.pf-app-rail {
+  gap: 12px;
+}
+
+.pf-app-cover {
+  position: relative;
+  flex: 0 0 var(--pf-card-size);
+  width: var(--pf-card-size);
+  height: var(--pf-card-size);
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 16px 30px -22px rgba(30, 38, 58, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.pf-app-cover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 34px -22px rgba(30, 38, 58, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.pf-app-cover.is-empty {
+  background: var(--pf-soft-bg) !important;
+  color: var(--pf-soft-ink);
+  border: 1px solid var(--pf-soft-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pf-app-cover.is-empty:hover {
+  background: var(--pf-tile-bg) !important;
+  color: var(--ink-900);
+}
+
+.pf-cover-art {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pf-cover-top {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  right: 9px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.pf-cover-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pf-cover-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 20, 30, 0.3);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+}
+
+.pf-cover-btn:hover:not(:disabled) {
+  background: rgba(15, 20, 30, 0.52);
+  transform: scale(1.05);
+}
+
+.pf-cover-btn.is-on {
+  background: #fff;
+  color: #131416;
+  border-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.pf-cover-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pf-cover-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 11px 10px;
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0), rgba(8, 12, 20, 0.64));
+  text-align: left;
+}
+
+.pf-cover-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.pf-cover-meta {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pf-cover-bind {
+  min-width: 0;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Drag & drop ── */
+
+.pf-drag-ghost {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 140px !important;
+  height: 140px !important;
+  margin: 0 !important;
+  transform: rotate(-6deg);
+  opacity: 0.97;
+  pointer-events: none;
+  border: 1.5px solid rgba(128, 156, 255, 0.8) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.99), rgba(239, 244, 255, 0.96)) !important;
+  box-shadow: 0 20px 34px -18px rgba(30, 50, 110, 0.48) !important;
+  border-radius: 18px !important;
+  color: #1b1d21 !important;
+}
+
+.pf-drag-ghost .pf-tile-check {
+  opacity: 0.9;
+}
+
+.pf-panel.is-dragging-config .pf-app-cover:not(.is-empty) {
+  outline: 1.5px dashed rgba(27, 28, 29, 0.26);
+  outline-offset: 3px;
+}
+
+:root[data-theme="dark"] .pf-panel.is-dragging-config .pf-app-cover:not(.is-empty) {
+  outline-color: rgba(255, 255, 255, 0.3);
+}
+
+.pf-app-cover.is-drop-over {
+  transform: translateY(-3px) scale(1.05) !important;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1b1c1d, 0 22px 34px -20px rgba(30, 38, 58, 0.62) !important;
+  outline: none !important;
+}
+
+.pf-app-cover.is-drop-over::after {
+  content: "松开绑定";
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1b1c1d;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+  z-index: 2;
+}
+
+/* ── Apply tray (portaled) — UI currently disabled in ProfilesPage; styles kept while the
+   apply-progress hook (profiles:progress) waits for a new surface (e.g. 右上角全局弹窗). ── */
+
+.pf-tray {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 130;
+  width: 336px;
+  padding: 15px 16px 13px;
+  background: var(--pf-modal-bg);
+  backdrop-filter: blur(28px) saturate(1.15);
+  border-radius: 22px;
+  border: 1px solid var(--pf-modal-edge);
+  box-shadow: 0 28px 64px -26px rgba(28, 38, 64, 0.55), 0 2px 8px -4px rgba(28, 38, 64, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: var(--ink-900);
+  animation: pfTrayIn 0.28s var(--ease-out);
+}
+
+@keyframes pfTrayIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pf-tray__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pf-tray__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-900);
+}
+
+.pf-tray__sub {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--ink-500);
+  line-height: 1.5;
+}
+
+.pf-tray__close {
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+}
+
+.pf-tray-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 0;
+}
+
+.pf-tray-row__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--ink-700);
+}
+
+.pf-tray-row__name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-tray-row__state {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ink-400);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-tray-row__state.is-done {
+  color: #167c4d;
+  font-weight: 600;
+}
+
+.pf-tray-row__state.is-skipped {
+  color: #b47a1e;
+  font-weight: 600;
+}
+
+.pf-tray-row__state.is-error {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.pf-tray-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(46, 56, 78, 0.09);
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .pf-tray-bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pf-tray-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4a4d55, #1b1c1d);
+}
+
+.pf-tray-row.is-done .pf-tray-bar > i {
+  background: linear-gradient(90deg, #33b978, #17945a);
+}
+
+.pf-tray-row.is-skipped .pf-tray-bar > i {
+  background: #d9b06e;
+}
+
+.pf-tray-row.is-error .pf-tray-bar > i {
+  background: #d9534f;
+}
+
+.pf-tray__foot {
+  margin-top: 6px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--pf-rule);
+  font-size: 11px;
+  color: var(--ink-600);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pf-tray__foot span:last-child {
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Modals (portaled) ── */
+
+.pf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(30, 38, 54, 0.26);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: pfFadeIn 0.16s ease;
+}
+
+@keyframes pfFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pf-modal {
+  width: min(544px, 100%);
+  max-height: min(82vh, 720px);
+  overflow: auto;
+  background: var(--pf-modal-bg);
+  border-radius: 22px;
+  border: 1px solid var(--pf-modal-edge);
+  box-shadow: 0 34px 90px -30px rgba(20, 30, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  padding: 20px 20px 17px;
+  color: var(--ink-900);
+  animation: pfModalIn 0.22s var(--ease-out);
+}
+
+@keyframes pfModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pf-modal__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pf-modal__head .pf-icon-btn {
+  margin-left: auto;
+}
+
+.pf-modal__title {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink-900);
+}
+
+.pf-modal__desc {
+  font-size: 12px;
+  color: var(--ink-500);
+  line-height: 1.7;
+  margin-bottom: 13px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pf-field label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-600);
+}
+
+.pf-input {
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid var(--pf-rule);
+  background: var(--pf-input-bg);
+  padding: 0 11px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink-900);
+  outline: none;
+  min-width: 0;
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+
+.pf-input:focus {
+  border-color: rgba(27, 28, 29, 0.42);
+  box-shadow: 0 0 0 3px rgba(27, 28, 29, 0.07);
+  background: var(--surface-hover);
+}
+
+:root[data-theme="dark"] .pf-input:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.pf-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+/* Info modal blocks */
+
+.pf-snap-grid {
+  display: grid;
+  gap: 9px;
+}
+
+.pf-snap-block {
+  padding: 12px 13px;
+  border-radius: 15px;
+  background: var(--pf-row-bg);
+  border: 1px solid var(--pf-row-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.pf-snap-block h4 {
+  margin: 0 0 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-900);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pf-snap-block p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--ink-600);
+}
+
+.pf-snap-block p + p {
+  margin-top: 4px;
+}
+
+.pf-snap-block.pf-excluded {
+  background: var(--pf-soft-bg);
+  border-color: var(--pf-rule);
+}
+
+.pf-tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2px;
+}
+
+.pf-tier-table th,
+.pf-tier-table td {
+  font-size: 11px;
+  text-align: left;
+  padding: 6px;
+  border-bottom: 1px solid var(--pf-rule);
+  color: var(--ink-600);
+}
+
+.pf-tier-table th {
+  color: var(--ink-700);
+  font-weight: 650;
+}
+
+.pf-tier-table td:first-child {
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.pf-tier-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Add-app modal */
+
+.pf-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pf-preset-row,
+.pf-run-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  border: 1px solid var(--pf-row-edge);
+  background: var(--pf-row-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.pf-app-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  flex: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 12px -8px rgba(30, 38, 56, 0.45);
+}
+
+.pf-preset-row__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-preset-row__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-900);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pf-preset-row__exe {
+  font-size: 11px;
+  color: var(--ink-400);
+  font-family: ui-monospace, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+
+.pf-tag--game {
+  background: rgba(205, 130, 45, 0.14);
+  color: #9a5c14;
+}
+
+.pf-tag--normal {
+  background: rgba(70, 90, 130, 0.1);
+  color: #4a5872;
+}
+
+:root[data-theme="dark"] .pf-tag--game {
+  color: #e2a85c;
+}
+
+:root[data-theme="dark"] .pf-tag--normal {
+  color: #9fb0cc;
+}
+
+.pf-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 11px;
+  color: var(--ink-400);
+  font-size: 11px;
+}
+
+.pf-divider::before,
+.pf-divider::after {
+  content: "";
+  height: 1px;
+  background: var(--pf-rule);
+  flex: 1;
+}
+
+.pf-custom-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.pf-custom-row .pf-input {
+  flex: 1;
+}
+
+.pf-custom-row select.pf-input {
+  width: 98px;
+  flex: none;
+}
+
+.pf-pick-row {
+  flex-wrap: wrap;
+}
+
+.pf-pick-row .pf-btn {
+  flex: none;
+}
+
+.pf-fg-btn {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pf-fg-btn__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Add-app dialog: fixed footer, only the middle list scrolls */
+
+.pf-modal--addapp {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pf-modal--addapp .pf-modal__head {
+  flex: none;
+}
+
+.pf-modal__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
+  margin-right: -4px;
+}
+
+.pf-addapp-foot {
+  flex: none;
+  padding-top: 2px;
+  border-top: 1px solid var(--pf-rule);
+}
+
+.pf-run-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 6px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ink-700);
+}
+
+.pf-run-count {
+  font-weight: 500;
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-run-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pf-run-empty {
+  padding: 14px 10px;
+  border-radius: 13px;
+  border: 1px dashed var(--pf-row-edge);
+  font-size: 11.5px;
+  color: var(--ink-500);
+  text-align: center;
+}
+
+/* App detail modal */
+
+.pf-bind-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pf-bind-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-bind-pill {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--pf-soft-bg);
+  border: 1px solid var(--pf-rule);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-700);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pf-bind-pill svg {
+  flex: none;
+  color: var(--ink-500);
+}
+
+.pf-bind-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-bind-remove {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 0;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-500);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pf-bind-remove:hover:not(:disabled) {
+  background: var(--pf-soft-bg);
+  color: var(--ink-900);
+}
+
+.pf-bind-remove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 1080px) {
+  .profiles-overlay {
+    padding: calc(var(--topbar-height) + 8px) 0 14px;
+    overflow-y: auto;
+  }
+
+  .profiles-page {
+    flex: none;
+    padding: 0 20px;
+  }
+
+  .pf-header {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .pf-head-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .pf-panel {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .pf-panel-body {
+    overflow: visible;
+  }
+
+  .pf-upper {
+    overflow: visible;
+    padding-right: 2px;
+  }
+
+  .pf-apps-dock {
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+    margin: 8px -4px 0;
+    padding: 12px 12px 8px;
+    background: var(--gp-panel-bg);
+    backdrop-filter: blur(22px);
+    border: 1px solid var(--pf-row-edge);
+    border-radius: 20px;
+    box-shadow: 0 20px 42px -26px rgba(40, 50, 80, 0.5);
+  }
+}
+
+@media (max-width: 760px) {
+  .profiles-page,
+  .pf-tray,
+  .pf-modal-backdrop {
+    --pf-card-size: 132px;
+  }
+
+  .pf-cover-art {
+    font-size: 28px;
+  }
+
+  .pf-tray {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profiles-overlay,
+  .pf-tray,
+  .pf-modal,
+  .pf-modal-backdrop {
+    animation: none;
+  }
+}
+
+/* ── Onboard slot chips (mouse models) ── */
+
+.pf-tile-slot {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-row-edge);
+  background: var(--pf-row-bg);
+  color: var(--ink-500);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+

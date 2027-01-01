@@ -1,0 +1,25 @@
+{
+  "id": "twoinhub.mouse.synthetic",
+  "displayName": "合成鼠标（仅离线夹具）",
+  "description": "只用于验证通用身份契约的伪鼠标，不含任何真实鼠标协议或驱动。",
+  "version": "1.0.0",
+  "kind": "mouse",
+  "capabilities": [],
+  "permissions": [],
+  "enabled": true,
+  "hidFilters": [
+    {
+      "vendorId": "1234",
+      "productId": "5678"
+    }
+  ],
+  "identification": {
+    "scheme": "synthetic-mouse-fixture.v1",
+    "claims": {
+      "1234:5678": "alpha-0001"
+    }
+  },
+  "backend": {
+    "entry": "backend.cjs"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "id": "twoinhub.diagnostics",
+  "displayName": "2InHub 诊断",
+  "version": "0.1.0",
+  "schema": "twoinhub.diagnostics.v1"
+}

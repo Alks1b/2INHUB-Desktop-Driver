@@ -1,0 +1,688 @@
+/* ---------- Home page (legacy two home modes: large tile / compact tile) ---------- */
+
+.home {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--content-pad-x) 18px;
+}
+
+.home__toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2px 6px 6px 0;
+}
+
+.view-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid transparent;
+}
+
+/* Sliding highlight: only transform is animated (compositor driven). */
+.view-toggle__thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 36px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.16);
+  transform: translate3d(0, 0, 0);
+  transition: transform 220ms var(--ease-out);
+  pointer-events: none;
+}
+
+.view-toggle--compact .view-toggle__thumb {
+  transform: translate3d(40px, 0, 0);
+}
+
+.view-toggle__btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 30px;
+  border-radius: 10px;
+  color: var(--ink-400);
+  transition: color 120ms var(--ease-soft);
+}
+
+.view-toggle__btn:hover {
+  color: var(--ink-600);
+}
+
+.view-toggle__btn.is-active {
+  color: var(--accent);
+}
+
+.view-toggle__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-toggle__thumb {
+    transition: none;
+  }
+}
+
+.home__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Large ↔ compact view switch: driven by the View Transitions API (see HomePage
+   `switchViewMode`). The browser snapshots both views (frosted glass already baked into the
+   snapshot) and cross-fades the snapshots above the live page, so the real DOM never gets an
+   opacity < 1 ancestor — a backdrop root that used to strip the tiles' backdrop-filter for the
+   whole animation. Default plus-lighter cross-fade, ~240ms. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-compact.is-swapping .compact-info__text-body,
+  .compact-info__text-ghost,
+  .home-compact.is-swapping .compact-info__hero > img:not(.is-leaving),
+  .compact-info__hero > img.is-leaving {
+    animation: none;
+  }
+}
+
+/* ---------- Shared chips ---------- */
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-inset);
+  color: var(--ink-600);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.meta-chip svg {
+  color: var(--ink-500);
+  flex: 0 0 auto;
+}
+
+.meta-chip--health {
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 500;
+}
+
+.meta-chip--health.is-offline {
+  background: var(--surface-inset);
+  color: var(--ink-500);
+  font-weight: 400;
+}
+
+.meta-chip__skin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status-pill.is-offline {
+  background: var(--surface-inset);
+  color: var(--ink-500);
+}
+
+/* ---------- Large tile view ---------- */
+
+.home-large {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 36px 12px;
+  scroll-padding-inline: 36px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Shared horizontal panning (HomePage.tsx `useHorizontalDragScroll`): no visible scrollbar,
+   grab cursor only when scrollable. The edge fade is NOT a mask on this scrolling container:
+   a masked ancestor becomes a backdrop root and silently kills the tiles' frosted-glass
+   backdrop-filter. Instead each tile carries its own mask driven by --tile-fade-l / -r
+   (computed per tile from its position under the viewport edges), which keeps its blur. */
+.hscroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tile-card,
+.small-tile {
+  --tile-fade-l: 0px;
+  --tile-fade-r: 0px;
+}
+
+/* Only tiles actually overlapping the edge fade get a mask: a mask on the tile itself
+   also clips its outer box-shadow, which made every card look flat. */
+.tile-card[data-edge-fade='true'],
+.small-tile[data-edge-fade='true'] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--tile-fade-l),
+    #000 calc(100% - var(--tile-fade-r)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--tile-fade-l),
+    #000 calc(100% - var(--tile-fade-r)),
+    transparent 100%
+  );
+}
+
+.hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hscroll[data-scrollable='true'] {
+  cursor: grab;
+}
+
+.hscroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* While dragging, mute the tile hover lift so the row feels like one surface being pulled. */
+.home-large.is-dragging .tile-card {
+  transition: none;
+}
+
+.home-large.is-dragging .tile-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.home-large__track {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: auto;
+  padding: 2px 2px 12px;
+}
+
+.tile-card {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  /* Two tiles + gap always fit the row's inner width (viewport − home padding 60 − row padding 72 − gap 18 − 8 slack). */
+  width: clamp(380px, calc((100vw - 158px) / 2), 580px);
+  height: clamp(450px, 64vh, 590px);
+  padding: 22px 24px 24px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.72));
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(24px) saturate(1.35);
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-soft);
+}
+
+.tile-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.tile-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tile-card__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kind-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--surface-inset-strong);
+  color: var(--ink-500);
+  font-size: var(--fs-xs);
+  flex: 0 0 auto;
+}
+
+.tile-card__name {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  color: var(--ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-card__hero {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 2px;
+}
+
+.tile-card__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 82%;
+  aspect-ratio: 1.55;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.03) 56%, transparent 78%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.tile-card__shadow {
+  position: absolute;
+  left: 19%;
+  right: 19%;
+  bottom: 7%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.22), transparent 70%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.tile-card__img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 0 10px;
+  filter: drop-shadow(0 24px 22px rgba(0, 0, 0, 0.2));
+}
+
+.tile-card__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+
+.tile-card__cta {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.tile-card__cta .btn {
+  width: 220px;
+  height: 42px;
+  font-size: var(--fs-base);
+  border-radius: 14px;
+}
+
+/* ---------- Compact view (MCHOSE-style focus area + tile strip) ---------- */
+
+.home-compact {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.compact-info {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.25fr);
+  align-items: center;
+  gap: 24px;
+  padding: 0 26px 4px;
+}
+
+.compact-info__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Incoming info block: sits above the outgoing ghost and animates as one unit. */
+.compact-info__text-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Picking another small tile (compact view): 柔滑淡化 — the outgoing info block and preview
+   image linger underneath while the incoming ones fade in at the same spot. Opacity only (no
+   slide/scale), ease-in-out 340ms out / 360ms in so the hand-over reads as a slow soft dissolve. */
+.compact-info__text-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  user-select: none;
+}
+
+.compact-info__name {
+  font-size: clamp(34px, 3.6vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-900);
+  line-height: 1.15;
+}
+
+.compact-info__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.compact-info__cta {
+  margin-top: 22px;
+  min-width: 150px;
+  width: 150px;
+}
+
+/* Same 640px stage as the preview image so the outgoing (absolute) copy lines up with the
+   incoming one pixel-for-pixel — otherwise width:100% of the wider grid column would let
+   the leaving image snap bigger the instant a swap starts. */
+.compact-info__hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Fixed-height stage for every preview: the rendered box stays identical no matter which
+   device is focused, so switching never re-centres / jumps vertically when the intrinsic
+   aspect ratio changes (object-fit: contain centres the artwork inside the box). */
+.compact-info__hero img {
+  width: 100%;
+  max-width: 640px;
+  height: min(46vh, 440px);
+  object-fit: contain;
+  filter: drop-shadow(0 28px 26px rgba(0, 0, 0, 0.2));
+}
+
+/* Outgoing hero: fills the same box (sized by the in-flow new image) so both line up. */
+.compact-info__hero > img.is-leaving {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 26px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+/* Whole info block + hero image cross-fade as single units (no per-item popping). */
+.compact-info__text-ghost,
+.compact-info__hero > img.is-leaving {
+  animation: compactSwapFadeOut 340ms ease-in-out forwards;
+}
+
+.home-compact.is-swapping .compact-info__text-body,
+.home-compact.is-swapping .compact-info__hero > img:not(.is-leaving) {
+  animation: compactSwapFadeIn 360ms ease-in-out backwards;
+}
+
+@keyframes compactSwapFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes compactSwapFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.compact-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 14px;
+  /* 22px padding + the 14px gap of the ::before/::after spacers = 36px gutter, same as the large row. */
+  padding: 26px 22px 24px;
+  scroll-padding-inline: 36px;
+  /* Pin to the resting height (selected tile 200 + 26 top + 24 bottom): while a selection swap
+     runs, the shrinking old tile and the growing new tile briefly dip below 200 together, which
+     used to let the strip shrink ~24px for a moment and re-centre .compact-info vertically
+     (the whole preview/text block dropped then rose = "entering from below"). */
+  min-height: 250px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Flex spacers: collapse to 0 when the tiles overflow (so the first tile can scroll flush left),
+   grow to centre the strip when everything fits. */
+.compact-strip::before,
+.compact-strip::after {
+  content: '';
+  flex: 1 0 0;
+  align-self: stretch;
+  pointer-events: none;
+}
+
+.small-tile {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 190px;
+  height: 150px;
+  padding: 12px 14px 10px;
+  border-radius: 18px;
+  background: var(--gp-float-bg);
+  border: 1px solid var(--gp-float-border);
+  box-shadow: var(--gp-highlight), var(--gp-float-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-float-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-float-blur)) saturate(var(--theme-glass-sat, 1.45));
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  transition: width 180ms var(--ease-out), height 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-soft), border-color 180ms var(--ease-soft);
+}
+
+.small-tile:hover {
+  background: var(--gp-panel-bg);
+}
+
+.small-tile.is-selected {
+  width: 260px;
+  height: 200px;
+  background: var(--gp-panel-bg);
+  border-color: var(--gp-panel-border);
+  box-shadow: var(--gp-highlight), var(--gp-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-panel-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-panel-blur)) saturate(var(--theme-glass-sat, 1.45));
+}
+
+.small-tile__img {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+}
+
+.small-tile__img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.16));
+}
+
+.small-tile__name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.small-tile__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  color: var(--ink-500);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.small-tile__meta svg {
+  flex: 0 0 auto;
+}
+
+.small-tile__meta-sep {
+  margin: 0 3px;
+  color: var(--ink-300);
+}
+
+/* ---------- Loading / empty states ---------- */
+
+.home-state {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 40px;
+  color: var(--ink-500);
+  font-size: var(--fs-base);
+}
+
+.home-state__spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0, 0, 0, 0.12);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+.home-state__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(420px, 80vw);
+  padding: 34px 30px;
+  border-radius: var(--radius-xl);
+  background: var(--card-bg);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(20px);
+  text-align: center;
+}
+
+.home-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--surface-inset);
+  color: var(--ink-400);
+  margin-bottom: 4px;
+}
+
+.home-state__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.home-state__desc {
+  font-size: var(--fs-sm2);
+  color: var(--ink-500);
+  text-wrap: balance;
+}
+
+.home-state__card .btn {
+  margin-top: 10px;
+}

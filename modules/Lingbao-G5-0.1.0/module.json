@@ -1,0 +1,346 @@
+{
+  "id": "twoinhub.keyboard.lingbao.g5",
+  "displayName": {
+    "zh": "凌豹 G5 系列",
+    "en": "Lingbao G5 Series"
+  },
+  "description": {
+    "zh": "凌豹 G5 系列键盘合并模块（K75 / K87系列 / K98 / MK75，SinoWealth IC2481），支持 USB 有线 / 2.4G 无线双模连接；按运行时可读 PSD 精确区分机型。",
+    "en": "Merged Lingbao G5 keyboard module covering K75 / K87 Series / K98 / MK75 (SinoWealth IC2481) with USB wired / 2.4G wireless support; the runtime PSD token selects the model precisely."
+  },
+  "version": "0.1.0",
+  "sdk": "1.0",
+  "kind": "keyboard",
+  "enabled": true,
+  "capabilities": [
+    "lighting",
+    "perkey",
+    "remap",
+    "macro",
+    "settings",
+    "battery",
+    "lightZones",
+    "backgroundOutput"
+  ],
+  "capabilityDetails": [
+    {
+      "label": "灯光配置",
+      "value": "灯光配置",
+      "tags": [
+        "14 种灯效",
+        "逐键定色",
+        "音乐律动",
+        "GIF 灯效"
+      ]
+    },
+    {
+      "label": "按键指派",
+      "value": "按键指派",
+      "tags": [
+        "四层映射",
+        "读取恢复",
+        "写入键盘"
+      ]
+    },
+    {
+      "label": "宏编辑",
+      "value": "宏编辑",
+      "tags": [
+        "键鼠录制",
+        "三种触发",
+        "同步宏表"
+      ]
+    },
+    {
+      "label": "键盘设置",
+      "value": "键盘设置",
+      "tags": [
+        "Tap 双击",
+        "休眠 / 去抖",
+        "WASD / Win 锁",
+        "MAC 预览"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "label": "适配设备",
+      "value": "凌豹K75 · 82 键 / 凌豹K87系列 · 87 键 / 凌豹K98 · 101 键 / 凌豹MK75 · 81 键（126 灯位槽位）"
+    },
+    {
+      "label": "连接方式",
+      "value": "USB 有线 / 2.4G 无线（相同 HID 签名，按 PSD token 识别机型）"
+    },
+    {
+      "label": "协议",
+      "value": "SinoWealth G5 / IC2481 通用 Node HID 宿主（kit/node）"
+    },
+    {
+      "label": "电量",
+      "value": "通用 G5 电量查询；协议已对齐离线模拟，未在真机验收"
+    },
+    {
+      "label": "灯区",
+      "value": "MK75 一组共享侧灯；K98/K87/K75 两组独立灯区；映射证据与限制见“电量与灯区”页"
+    }
+  ],
+  "openSource": [
+    {
+      "name": "React / React DOM",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates",
+      "url": "https://github.com/facebook/react"
+    },
+    {
+      "name": "Radix UI Primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 WorkOS",
+      "url": "https://github.com/radix-ui/primitives"
+    },
+    {
+      "name": "Lucide Icons (lucide-react)",
+      "license": "ISC",
+      "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "note": "部分图标源自 Feather，MIT License，Copyright (c) 2013-present Cole Bemis",
+      "url": "https://github.com/lucide-icons/lucide"
+    }
+  ],
+  "frontend": {
+    "entry": "frontend/keyboard.js",
+    "style": "frontend/keyboard.css"
+  },
+  "backend": {
+    "entry": "backend/backend.cjs"
+  },
+  "presentation": {
+    "defaultSkinIndex": 0,
+    "skins": [
+      {
+        "name": "阿维亚",
+        "color": "#62B6CD",
+        "img": "assets/skins/k75/0.webp",
+        "blurb": "Lingbao K75 · 阿维亚"
+      },
+      {
+        "name": "艾若琳",
+        "color": "#89519D",
+        "img": "assets/skins/k75/1.webp",
+        "blurb": "Lingbao K75 · 艾若琳"
+      },
+      {
+        "name": "流风回雪",
+        "color": "#CF4445",
+        "img": "assets/skins/k75/2.webp",
+        "blurb": "Lingbao K75 · 流风回雪"
+      },
+      {
+        "name": "薇尔索菲",
+        "color": "#A53650",
+        "img": "assets/skins/k75/3.webp",
+        "blurb": "Lingbao K75 · 薇尔索菲"
+      }
+    ],
+    "skinsByModel": {
+      "k75": {
+        "skins": [
+          {
+            "name": "阿维亚",
+            "color": "#62B6CD",
+            "img": "assets/skins/k75/0.webp",
+            "blurb": "Lingbao K75 · 阿维亚"
+          },
+          {
+            "name": "艾若琳",
+            "color": "#89519D",
+            "img": "assets/skins/k75/1.webp",
+            "blurb": "Lingbao K75 · 艾若琳"
+          },
+          {
+            "name": "流风回雪",
+            "color": "#CF4445",
+            "img": "assets/skins/k75/2.webp",
+            "blurb": "Lingbao K75 · 流风回雪"
+          },
+          {
+            "name": "薇尔索菲",
+            "color": "#A53650",
+            "img": "assets/skins/k75/3.webp",
+            "blurb": "Lingbao K75 · 薇尔索菲"
+          }
+        ],
+        "defaultSkinIndex": 0
+      },
+      "k87": {
+        "skins": [
+          {
+            "name": "晴山蓝",
+            "color": "#309899",
+            "img": "assets/skins/k87/0.webp",
+            "blurb": "Lingbao K87 · 晴山蓝",
+            "deviceName": "凌豹K87"
+          },
+          {
+            "name": "白色等高线",
+            "color": "#AAD5EA",
+            "img": "assets/skins/k87/1.webp",
+            "blurb": "Lingbao K87 · 白色等高线",
+            "deviceName": "凌豹K87"
+          },
+          {
+            "name": "粉色灯塔",
+            "color": "#D9AF90",
+            "img": "assets/skins/k87/2.webp",
+            "blurb": "Lingbao K87 · 粉色灯塔",
+            "deviceName": "凌豹K87"
+          },
+          {
+            "name": "黑莓粉灯塔",
+            "color": "#9B8A67",
+            "img": "assets/skins/k87/3.webp",
+            "blurb": "Lingbao K87 · 黑莓粉灯塔",
+            "deviceName": "凌豹K87"
+          },
+          {
+            "name": "艾莉妮娅",
+            "color": "#BD90AB",
+            "img": "assets/skins/k87/4.webp",
+            "blurb": "Lingbao K87Pro · 艾莉妮娅",
+            "deviceName": "凌豹K87Pro"
+          },
+          {
+            "name": "凌霄悟空",
+            "color": "#5C5744",
+            "img": "assets/skins/k87/5.webp",
+            "blurb": "Lingbao K87Pro · 凌霄悟空",
+            "deviceName": "凌豹K87Pro"
+          },
+          {
+            "name": "露茜妮尔",
+            "color": "#955FBB",
+            "img": "assets/skins/k87/6.webp",
+            "blurb": "Lingbao K87Pro · 露茜妮尔",
+            "deviceName": "凌豹K87Pro"
+          },
+          {
+            "name": "塞拉芬娜",
+            "color": "#C29F9F",
+            "img": "assets/skins/k87/7.webp",
+            "blurb": "Lingbao K87Pro · 塞拉芬娜",
+            "deviceName": "凌豹K87Pro"
+          }
+        ],
+        "defaultSkinIndex": 0
+      },
+      "k98": {
+        "skins": [
+          {
+            "name": "晴山蓝",
+            "color": "#36A3A2",
+            "img": "assets/skins/k98/0.webp",
+            "blurb": "Lingbao K98 · 晴山蓝"
+          },
+          {
+            "name": "暗勇者",
+            "color": "#984C45",
+            "img": "assets/skins/k98/1.webp",
+            "blurb": "Lingbao K98 · 暗勇者"
+          },
+          {
+            "name": "白色等高线",
+            "color": "#99AD95",
+            "img": "assets/skins/k98/2.webp",
+            "blurb": "Lingbao K98 · 白色等高线"
+          },
+          {
+            "name": "艾莉妮娅",
+            "color": "#AB6C9A",
+            "img": "assets/skins/k98/3.webp",
+            "blurb": "Lingbao K98 · 艾莉妮娅"
+          },
+          {
+            "name": "露茜妮尔",
+            "color": "#955FBB",
+            "img": "assets/skins/k98/4.webp",
+            "blurb": "Lingbao K98 · 露茜妮尔"
+          },
+          {
+            "name": "Biga小狗",
+            "color": "#D6C586",
+            "img": "assets/skins/k98/5.webp",
+            "blurb": "Lingbao K98 · Biga小狗"
+          }
+        ],
+        "defaultSkinIndex": 0
+      },
+      "mk75": {
+        "skins": [
+          {
+            "name": "暗色绿橙",
+            "color": "#86957C",
+            "img": "assets/skins/mk75/0.webp",
+            "blurb": "Lingbao MK75 · 暗色绿橙"
+          },
+          {
+            "name": "冷泡奶茶",
+            "color": "#AD9F8C",
+            "img": "assets/skins/mk75/1.webp",
+            "blurb": "Lingbao MK75 · 冷泡奶茶"
+          },
+          {
+            "name": "亚瑟",
+            "color": "#66714C",
+            "img": "assets/skins/mk75/2.webp",
+            "blurb": "Lingbao MK75 · 亚瑟"
+          },
+          {
+            "name": "夏日旷野",
+            "color": "#719FA1",
+            "img": "assets/skins/mk75/3.webp",
+            "blurb": "Lingbao MK75 · 夏日旷野"
+          }
+        ],
+        "defaultSkinIndex": 0
+      }
+    }
+  },
+  "permissions": [
+    "hid.read",
+    "hid.write",
+    "storage.self"
+  ],
+  "identification": {
+    "scheme": "sinowealth-g5-psd.v1",
+    "claims": {
+      "258A:010C": [
+        "030000000222",
+        "030000000198",
+        "030000000212",
+        "0300000000c6"
+      ],
+      "3554:FA09": [
+        "030000000222",
+        "030000000198",
+        "030000000212",
+        "0300000000c6"
+      ]
+    }
+  },
+  "hidFilters": [
+    {
+      "vendorId": "0x258A",
+      "productId": "0x010C",
+      "usagePage": "0xFF00",
+      "usage": "0x01",
+      "role": "command",
+      "required": true
+    },
+    {
+      "vendorId": "0x3554",
+      "productId": "0xFA09",
+      "usagePage": "0xFF02",
+      "usage": "0x02",
+      "role": "command",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Layered frosted glass (merged from the glass preview into the main build)
+   Layering:
+     0. Wallpaper layer (`.app-wallpaper`, blurred/brightened by theme settings)
+     1. Floating glass capsules (topbar / bottom nav / mode tabs / side panels)
+     2. Large frosted slabs (home tile / editor cards / placeholders / theme panels)
+     3. Translucent controls inside slabs (no nested backdrop-filter)
+     4. Popovers / modals / tooltips (portaled floating glass)
+   Blur strength is driven by `--theme-glass-blur` from the theme store.
+   ========================================================================== */
+
+:root {
+  --gp-panel-blur: var(--theme-glass-blur, 30px);
+  --gp-float-blur: calc(var(--theme-glass-blur, 30px) * 0.74);
+  --gp-control-blur: calc(var(--theme-glass-blur, 30px) * 0.53);
+  --gp-popover-blur: calc(var(--theme-glass-blur, 30px) * 0.94);
+
+  /* Glass spec (aligned with community glass tokens: glasswind): translucent gradient fill +
+     saturated backdrop blur + borderless rim sheen (1px specular gradient) + soft layered shadow. */
+  --gp-specular: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.2) 38%,
+    rgba(255, 255, 255, 0) 62%
+  );
+
+  --gp-panel-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.62) 48%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  /* Borderless: the edge is a masked specular rim (::before), not a hard outline. */
+  --gp-panel-border: transparent;
+  --gp-float-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.6) 100%
+  );
+  --gp-float-border: transparent;
+  --gp-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --gp-shadow: 0 20px 56px -26px rgba(38, 50, 84, 0.48),
+    0 8px 20px -12px rgba(38, 50, 84, 0.26),
+    0 2px 6px -2px rgba(38, 50, 84, 0.14);
+  --gp-float-shadow: 0 12px 32px -16px rgba(38, 50, 84, 0.42),
+    0 4px 12px -6px rgba(38, 50, 84, 0.24),
+    0 1px 3px -1px rgba(38, 50, 84, 0.14);
+  --gp-control-edge: rgba(50, 64, 98, 0.13);
+  --gp-popover-bg: rgba(255, 255, 255, 0.86);
+  --gp-popover-border: transparent;
+  --gp-inner-bg: rgba(70, 84, 118, 0.07);
+  --gp-inner-tint: rgba(70, 84, 118, 0.055);
+  --gp-inner-edge: rgba(50, 64, 98, 0.12);
+  --gp-soft-edge: rgba(50, 64, 98, 0.14);
+  --gp-thumb-bg: rgba(255, 255, 255, 0.93);
+
+  /* Override the base design tokens so controls inside glass slabs stay translucent. */
+  --glass: rgba(255, 255, 255, 0.38);
+  --glass-strong: rgba(255, 255, 255, 0.56);
+  --card-bg: rgba(255, 255, 255, 0.48);
+  --surface-inset: rgba(70, 84, 118, 0.075);
+  --surface-inset-strong: rgba(70, 84, 118, 0.13);
+  --surface-hover: rgba(255, 255, 255, 0.72);
+  --control-track: rgba(24, 32, 54, 0.2);
+  --slider-track-bg: rgba(24, 32, 54, 0.2);
+  --line: rgba(64, 74, 104, 0.12);
+  --line-strong: rgba(64, 74, 104, 0.19);
+  --line-glass: rgba(255, 255, 255, 0.7);
+  --shadow-sm: 0 18px 44px -24px rgba(52, 63, 100, 0.38);
+  --shadow-md: 0 28px 60px -24px rgba(52, 63, 100, 0.44);
+}
+
+.app-frame {
+  background: var(--bg-base);
+}
+
+.app-wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #e9eef6;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(var(--theme-wallpaper-blur, 0px))
+    brightness(var(--theme-wallpaper-brightness, 1))
+    saturate(var(--theme-wallpaper-saturation, 1));
+  transform: scale(var(--theme-wallpaper-scale, 1));
+  transform-origin: center;
+  pointer-events: none;
+  transition: filter 160ms var(--ease-soft), transform 160ms var(--ease-soft);
+}
+
+/* Wallpaper switch crossfade: new bitmap fades in over the previous one. */
+.crossfade-wallpaper--entering {
+  animation: wallpaperCrossfadeIn 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes wallpaperCrossfadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Glass rim: borderless edge defined by a masked specular gradient that fades down the
+   surface (top bright, bottom invisible), matching community frosted-glass conventions.
+   Only truly static items get `position: relative` here. Elements that already carry their
+   own positioning in module CSS (`.lighting__modes` / `.remap-layer-side`,
+   `.ws-bottom__nav`, `.remap-dot-legend`, `.lighting-action-panel`, `.macro-preview-panel`)
+   are deliberately left out — an `.app-frame .x` rule would out-specify the module's own
+   `position: absolute` and knock side panels into the flow. */
+.app-frame .lighting__editor,
+.app-frame .settings__editor,
+.app-frame .ws-placeholder,
+.app-frame .tile-card,
+.app-frame .home-state__card,
+.app-frame .theme-header,
+.app-frame .theme-panel,
+.app-frame .pill-group,
+.app-frame .window-btn,
+.app-frame .orb-tray,
+.app-frame .func-tile,
+.app-frame .func-center-page__close {
+  position: relative;
+}
+.app-frame .lighting__editor::before,
+.app-frame .settings__editor::before,
+.app-frame .ws-placeholder::before,
+.app-frame .tile-card::before,
+.app-frame .home-state__card::before,
+.app-frame .theme-panel::before,
+.app-frame .theme-preview::before,
+.app-frame .small-tile::before,
+.app-frame .pill-group::before,
+.app-frame .ws-bottom__nav::before,
+.app-frame .lighting__modes::before,
+.app-frame .orb-tray::before,
+.app-frame .lighting-action-panel::before,
+.app-frame .macro-preview-panel::before,
+.app-frame .remap-layer-side::before,
+.app-frame .func-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* Inset ring (no mask needed): top highlight arc fades into the glass surface. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(255, 255, 255, 0) 56%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.7;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .app-frame .tile-card::before,
+:root[data-theme="dark"] .app-frame .small-tile::before,
+:root[data-theme="dark"] .app-frame .pill-group::before,
+:root[data-theme="dark"] .app-frame .ws-bottom__nav::before,
+:root[data-theme="dark"] .app-frame .lighting__modes::before,
+:root[data-theme="dark"] .app-frame .orb-tray::before,
+:root[data-theme="dark"] .app-frame .lighting-action-panel::before,
+:root[data-theme="dark"] .app-frame .macro-preview-panel::before,
+:root[data-theme="dark"] .app-frame .remap-layer-side::before,
+:root[data-theme="dark"] .app-frame .func-tile::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0) 62%);
+  opacity: 0.5;
+}
+
+/* ---------- Tier 2: large frosted slabs ---------- */
+
+.app-frame .lighting__editor,
+.app-frame .settings__editor,
+.app-frame .ws-placeholder,
+.app-frame .tile-card,
+.app-frame .home-state__card,
+.app-frame .theme-header,
+.app-frame .theme-panel,
+.app-frame .theme-preview {
+  background: var(--gp-panel-bg);
+  border: 1px solid var(--gp-panel-border);
+  box-shadow: var(--gp-highlight), var(--gp-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-panel-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-panel-blur)) saturate(var(--theme-glass-sat, 1.45));
+}
+
+.app-frame .lighting__editor,
+.app-frame .settings__editor {
+  /* Keep overflow clipping with the glass border radius. */
+  overflow: hidden;
+}
+
+/* ---------- Tier 1: floating glass capsules & side panels ---------- */
+
+.app-frame .pill-group,
+.app-frame .ws-bottom__nav,
+.app-frame .lighting__modes,
+.app-frame .window-btn,
+.app-frame .lighting-action-panel,
+.app-frame .macro-preview-panel,
+.app-frame .remap-dot-legend,
+.app-frame .remap-layer-side {
+  background: var(--gp-float-bg);
+  border: 1px solid var(--gp-float-border);
+  box-shadow: var(--gp-highlight), var(--gp-float-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-float-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-float-blur)) saturate(var(--theme-glass-sat, 1.45));
+}
+
+.app-frame .window-btn:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.app-frame .window-btn--close:hover {
+  background: #d92d20;
+  border-color: #d92d20;
+}
+
+/* Floating active thumbs: slightly milky instead of pure white so the glass reads through. */
+.app-frame .ws-bottom__thumb,
+.app-frame .mode-thumb,
+.app-frame .segmented__thumb {
+  background: var(--gp-thumb-bg);
+  box-shadow: 0 4px 12px -4px rgba(52, 63, 100, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.app-frame .pill-link.is-active {
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 3px 10px -4px rgba(52, 63, 100, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.app-frame .pill-link:hover {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.app-frame .view-toggle {
+  background: rgba(70, 84, 118, 0.085);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(70, 84, 118, 0.09),
+    inset 0 1px 2px rgba(32, 43, 76, 0.05);
+}
+
+.app-frame .tool-tabs,
+.app-frame .segmented {
+  background: rgba(70, 84, 118, 0.085);
+  box-shadow: inset 0 0 0 1px rgba(70, 84, 118, 0.09),
+    inset 0 1px 2px rgba(32, 43, 76, 0.05);
+}
+
+.app-frame .segmented__btn:not(.is-active) {
+  color: var(--ink-700);
+}
+
+.app-frame .segmented__btn:hover:not(:disabled):not(.is-active) {
+  color: var(--ink-900);
+}
+
+/* ---------- Tier 4: floating overlays (portaled under body) ---------- */
+
+.popover,
+.ui-select__menu,
+.ui-modal__card,
+.screen-dialog-card {
+  background: var(--gp-popover-bg);
+  border: 1px solid var(--gp-popover-border);
+  box-shadow: var(--gp-highlight), 0 26px 60px -18px rgba(40, 48, 78, 0.38),
+    0 4px 14px -6px rgba(40, 48, 78, 0.16);
+  -webkit-backdrop-filter: blur(var(--gp-popover-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-popover-blur)) saturate(var(--theme-glass-sat, 1.45));
+}
+
+.ui-tooltip {
+  background: rgba(22, 24, 30, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+/* ---------- Inner surfaces ---------- */
+
+.app-frame .settings-device {
+  background: var(--gp-inner-tint);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-frame .screen-output-panel,
+.app-frame .screen-field-card,
+.app-frame .perkey-overview .perkey-card,
+.app-frame .screen-frame-tile,
+.app-frame .screen-lib-tile {
+  background: var(--gp-inner-bg);
+  box-shadow: inset 0 0 0 1px var(--gp-inner-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.app-frame .screen-field-card:focus-within {
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 0 0 1px rgba(70, 84, 118, 0.18);
+}
+
+.app-frame .screen-frame-tile:hover,
+.app-frame .screen-lib-tile:hover,
+.app-frame .screen-field-card:hover {
+  background: rgba(70, 84, 118, 0.11);
+}
+
+/* Light control chips get a cool glass tint + hairline so they read clearly on frosted slabs. */
+.app-frame .macro-item:not(.is-active),
+.app-frame .remap-tile,
+.app-frame .effect-btn:not(.is-active):not(.effect-btn--primary),
+.app-frame .mini-btn:not(.mini-btn--primary):not(.is-active),
+.app-frame .gif-tile:not(.is-active),
+.app-frame .perkey-card {
+  box-shadow: inset 0 0 0 1px var(--gp-soft-edge),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.app-frame .effect-btn:not(.is-active):not(.effect-btn--primary),
+.app-frame .mini-btn:not(.mini-btn--primary):not(.is-active),
+.app-frame .remap-tile {
+  color: var(--ink-800);
+}
+
+.app-frame .mini-btn:not(.mini-btn--primary):not(.is-active):hover:not(:disabled) {
+  background: rgba(70, 84, 118, 0.14);
+  color: var(--ink-900);
+}
+
+/* Smoked-glass treatment for dark actions: slightly translucent over the frosted backdrop. */
+.app-frame .btn--primary,
+.app-frame .mini-btn--primary,
+.app-frame .remap-actions .mini-btn--primary,
+.app-frame .mini-btn.is-active,
+.app-frame .effect-btn.is-active,
+.app-frame .macro-record-btn,
+.app-frame .macro-item.is-active,
+.app-frame .macro-preview-play,
+.app-frame .macro-action-card__state.is-down,
+.app-frame .macro-preview-live.is-down > em,
+.app-frame .remap-log__row.is-selected,
+.app-frame .lighting-action-panel__btn:not(:disabled):not(.is-live),
+.app-frame .screen-play-btn:not(.is-playing),
+.app-frame .screen-frame-tile.is-active,
+.app-frame .screen-lib-tile.is-active,
+.app-frame .screen-layer-row.is-active,
+.app-frame .gif-tile.is-active,
+.ui-select__option.is-selected {
+  background: var(--accent);
+  color: var(--theme-on-accent);
+  border-color: transparent;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.38);
+}
+
+.app-frame .btn--primary:hover:not(:disabled),
+.app-frame .mini-btn--primary:hover:not(:disabled),
+.app-frame .remap-actions .mini-btn--primary:hover:not(:disabled),
+.app-frame .effect-btn.is-active:hover,
+.app-frame .macro-record-btn:hover,
+.app-frame .macro-preview-play:hover:not(:disabled),
+.app-frame .macro-action-card__state.is-down:hover:not(:disabled),
+.app-frame .remap-log__row.is-selected:hover,
+.app-frame .lighting-action-panel__btn:not(:disabled):not(.is-live):hover,
+.app-frame .screen-play-btn:not(.is-playing):hover,
+.ui-select__option.is-selected:hover {
+  background: var(--accent-strong);
+  color: var(--theme-on-accent);
+}
+
+.app-frame .screen-play-btn.is-playing,
+.app-frame .screen-play-btn.is-playing:hover,
+.app-frame .lighting-action-panel__btn.is-live,
+.app-frame .lighting-action-panel__btn.is-live:hover {
+  /* white active transport buttons keep their light style */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-wallpaper {
+    transition: none;
+  }
+}

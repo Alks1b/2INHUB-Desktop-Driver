@@ -1,0 +1,88 @@
+appId: com.twoinhub.desktop
+productName: 2InHub
+electronDist: node_modules/electron/dist
+electronLanguages:
+  - zh-CN
+  - en-US
+copyright: Copyright © 2026 2InHub
+
+fileAssociations:
+  - ext: 2inmod
+    name: 2InHub Module Package
+    description: 2InHub module package
+    role: Viewer
+    mimeType: application/x-2inhub-module
+
+directories:
+  buildResources: resources
+  output: release
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources
+    to: .
+  - from: ../modules/Lingbao-K98Pro-0.1.0/module.json
+    to: modules/Lingbao-K98Pro-0.1.0/module.json
+  - from: ../modules/Lingbao-K98Pro-0.1.0/frontend
+    to: modules/Lingbao-K98Pro-0.1.0/frontend
+  - from: ../modules/Lingbao-K98Pro-0.1.0/backend
+    to: modules/Lingbao-K98Pro-0.1.0/backend
+  - from: ../modules/Lingbao-K98Pro-0.1.0/assets
+    to: modules/Lingbao-K98Pro-0.1.0/assets
+  - from: ../modules/Lingbao-K98Pro-0.1.0/data
+    to: modules/Lingbao-K98Pro-0.1.0/data
+  - from: ../modules/Lingbao-G5-0.1.0/module.json
+    to: modules/Lingbao-G5-0.1.0/module.json
+  - from: ../modules/Lingbao-G5-0.1.0/frontend
+    to: modules/Lingbao-G5-0.1.0/frontend
+  - from: ../modules/Lingbao-G5-0.1.0/backend
+    to: modules/Lingbao-G5-0.1.0/backend
+  - from: ../modules/Lingbao-G5-0.1.0/assets
+    to: modules/Lingbao-G5-0.1.0/assets
+  - from: ../modules/Lingbao-G5-0.1.0/data
+    to: modules/Lingbao-G5-0.1.0/data
+  - from: ../modules/Xiaomi-X1-0.1.0/module.json
+    to: modules/Xiaomi-X1-0.1.0/module.json
+  - from: ../modules/Xiaomi-X1-0.1.0/frontend
+    to: modules/Xiaomi-X1-0.1.0/frontend
+  - from: ../modules/Xiaomi-X1-0.1.0/backend
+    to: modules/Xiaomi-X1-0.1.0/backend
+  - from: ../modules/Xiaomi-X1-0.1.0/assets
+    to: modules/Xiaomi-X1-0.1.0/assets
+
+  # Read-only diagnostics module (environment / HID enumeration / identity probes / key listen).
+  - from: ../modules/TwoInHub-Diagnostics-0.1.0/module.json
+    to: modules/TwoInHub-Diagnostics-0.1.0/module.json
+  - from: ../modules/TwoInHub-Diagnostics-0.1.0/frontend
+    to: modules/TwoInHub-Diagnostics-0.1.0/frontend
+  - from: ../modules/TwoInHub-Diagnostics-0.1.0/backend
+    to: modules/TwoInHub-Diagnostics-0.1.0/backend
+
+asar: true
+
+win:
+  target:
+    - nsis
+  icon: resources/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+
+mac:
+  target:
+    - dmg
+  icon: resources/icon.icns
+  category: public.app-category.utilities
+
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: resources/icon.png
+  category: Utility
+  maintainer: 2InHub

@@ -1,0 +1,1782 @@
+/* ---------- Workspace shell (internal configuration pages) ---------- */
+
+.workspace {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 8px 40px 14px;
+}
+
+.ws-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Workspace section switch: only the bottom editor card + peripheral bars animate.
+   The 98-key keyboard preview stays completely static (no fade / lift / scale);
+   bottom nav thumb slides in parallel. */
+.ws-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ws-page--leaving,
+.ws-page--zooming,
+.ws-page--settings-out {
+  pointer-events: none;
+}
+
+.ws-page--leaving .lighting__editor,
+.ws-page--leaving .settings__editor,
+.ws-page--leaving .ws-placeholder,
+.ws-page--leaving .remap-cat-row,
+.ws-page--leaving .lighting > .lighting__modes {
+  animation: wsCardOut 90ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+.ws-page--entering .lighting__editor,
+.ws-page--entering .settings__editor,
+.ws-page--entering .ws-placeholder,
+.ws-page--entering .remap-cat-row,
+.ws-page--entering .lighting > .lighting__modes {
+  animation: swapStageLiftIn 400ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+/* Preview-adjacent controls (action panel / layer pills / macro preview panel) share the
+   bottom card's timing but use a plain opacity fade in/out. */
+.ws-page--leaving .lighting__preview .lighting-action-panel,
+.ws-page--leaving .remap-layer-side,
+.ws-page--leaving .advanced-board-pill,
+.ws-page--leaving .macro-preview-panel {
+  animation: wsSideOut 90ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+/* 键盘设置页离场：卡片先切出，随后预览按目标页做一段式缩放。 */
+.ws-page--settings-out .settings__editor {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 设置 → 其他配置页：放大回共用 924px 预览（924/724 ≈ 1.2762），直接衔接目标页静态键盘。 */
+.ws-page--settings-out .settings__preview .kb {
+  transform: translate3d(0, 9px, 0) scale(1.2762);
+  transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Note: the lighting action panel keeps its own base fade-in (lightingActionPanelIn) so it
+   does not restart a second time when --entering is removed after 210ms. */
+.ws-page--entering .remap-layer-side,
+.ws-page--entering .advanced-board-pill,
+.ws-page--entering .macro-preview-panel {
+  animation: wsSideIn 210ms var(--ease-out) backwards;
+}
+
+/* Settings page: the editor card stays hidden while the keyboard preview zooms in,
+   keeping layout and keyboard stable. */
+.ws-page--zooming .lighting__editor,
+.ws-page--zooming .settings__editor,
+.ws-page--zooming .lighting__preview .lighting-action-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes wsCardOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -2px, 0) scale(0.997);
+  }
+}
+
+/* Right sidebar fade: plain opacity only (no directional slide). */
+@keyframes wsSideOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes wsSideIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* Bottom-centered capsule navigation (Rapoo-style) */
+.ws-bottom {
+  position: relative;
+  flex: 0 0 auto;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-bottom__nav {
+  --ws-tab-w: 102px;
+  --ws-tab-gap: 2px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ws-tab-gap);
+  height: 46px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  border: 1px solid var(--line-glass);
+  box-shadow: var(--shadow-pill);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+/* Sliding highlight: transform only (compositor driven), matches the home view toggle. */
+.ws-bottom__thumb {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: var(--ws-tab-w);
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.22);
+  transform: translate3d(
+    calc(var(--ws-active-index, 0) * (var(--ws-tab-w) + var(--ws-tab-gap))),
+    -50%,
+    0
+  );
+  transition: transform 240ms var(--ease-out);
+  pointer-events: none;
+}
+
+.ws-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: var(--ws-tab-w, 102px);
+  height: 38px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  color: var(--ink-600);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 140ms var(--ease-soft), transform 110ms var(--ease-out);
+}
+
+.ws-tab:active {
+  transform: scale(0.96);
+}
+
+.ws-tab svg {
+  color: var(--ink-500);
+  transition: color 140ms var(--ease-soft);
+}
+
+.ws-tab:hover:not(.is-active) {
+  color: var(--ink-900);
+}
+
+.ws-tab:hover:not(.is-active) svg {
+  color: var(--ink-700);
+}
+
+.ws-tab.is-active {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.ws-tab.is-active svg {
+  color: var(--accent);
+}
+
+/* Placeholder sections */
+.ws-placeholder {
+  flex: 1 1 auto;
+  margin: 4px 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.ws-placeholder__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--surface-inset);
+  color: var(--ink-400);
+  margin-bottom: 4px;
+}
+
+.ws-placeholder h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.ws-placeholder p {
+  max-width: 460px;
+  font-size: 13px;
+  color: var(--ink-500);
+  line-height: 1.65;
+}
+
+.ws-placeholder .btn {
+  margin-top: 8px;
+}
+
+/* ---------- Lighting page ---------- */
+
+.lighting {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lighting--empty {
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-500);
+}
+
+.lighting__preview {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+/* Lighting page: unified primary action panel beside the keyboard preview
+   (same anchor as the macro preview panel). Only perkey / music / gif show it. */
+.lighting-action-panel {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 10px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(0, 0, 0, 0.055);
+  animation: lightingActionPanelIn 210ms var(--ease-out);
+}
+
+/* Enter/exit fade for the lighting right sidebar when switching between tabs that show/hide it
+   (普通/恒彩 <-> 逐键/音乐/GIF). It stays mounted for 90ms on exit so opacity can animate out. */
+.lighting-action-panel--leaving {
+  animation: wsSideOut 90ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  pointer-events: none;
+}
+
+/* Leaving/hidden panel: the live dot must not keep pulsing while faded out. */
+.lighting-action-panel--leaving .lighting-action-panel__dot,
+.lighting-action-panel[aria-hidden="true"] .lighting-action-panel__dot {
+  animation: none;
+  visibility: hidden;
+}
+
+/* Re-showing a panel that was mid-fade-out: fade it back in smoothly. */
+.lighting-action-panel--entering {
+  animation: wsSideIn 210ms var(--ease-out) backwards;
+}
+
+.lighting-action-panel__swap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.lighting-action-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lighting-action-panel__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.lighting-action-panel__dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c4c6c8;
+}
+
+.lighting-action-panel__dot.is-live {
+  background: var(--accent);
+  animation: lightingActionDotPulse 1.1s ease-in-out infinite;
+}
+
+.lighting-action-panel__meta {
+  min-height: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ink-500);
+}
+
+.lighting-action-panel__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #1b1c1d;
+  border-radius: 999px;
+  background: #1b1c1d;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-soft),
+    color 140ms var(--ease-soft), border-color 140ms var(--ease-soft);
+}
+
+.lighting-action-panel__btn:hover:not(:disabled) {
+  background: #2f3133;
+  border-color: #2f3133;
+}
+
+.lighting-action-panel__btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.lighting-action-panel__btn.is-live {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.24);
+  color: var(--ink-900);
+}
+
+.lighting-action-panel__btn.is-live:hover:not(:disabled) {
+  background: #f3f3f4;
+  border-color: rgba(0, 0, 0, 0.4);
+}
+
+.lighting-action-panel__btn:disabled {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: transparent;
+  color: rgba(0, 0, 0, 0.34);
+  cursor: default;
+}
+
+@keyframes lightingActionPanelIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightingActionDotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* Narrow screens: the right preview margin is only ~72-90px; use a compact vertical card
+   so the 98-key preview never shifts or gets covered. */
+.lighting__preview .kb {
+  /* 顶部 98 键预览在灯光 / 按键指派 / 宏编辑三页统一放大 10% */
+  width: min(924px, 100%, calc((100vh - 524px) * 3.114));
+}
+
+.lighting__modes {
+  --mode-tab-w: 84px;
+  --mode-tab-gap: 3px;
+  position: relative;
+  align-self: center;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--mode-tab-gap);
+  height: 36px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+/* Sliding highlight: transform only, same language as the home view toggle. */
+.mode-thumb {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: var(--mode-tab-w);
+  height: 30px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.18);
+  transform: translate3d(
+    calc(var(--mode-active-index, 0) * (var(--mode-tab-w) + var(--mode-tab-gap))),
+    -50%,
+    0
+  );
+  transition: transform 240ms var(--ease-out);
+  pointer-events: none;
+}
+
+.mode-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mode-tab-w);
+  height: 30px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  color: var(--ink-500);
+  white-space: nowrap;
+  transition: color 140ms var(--ease-soft), transform 110ms var(--ease-out);
+}
+
+.mode-tab:active {
+  transform: scale(0.96);
+}
+
+.mode-tab:hover:not(.is-active) {
+  color: var(--ink-900);
+}
+
+.mode-tab.is-active {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+/* Bottom editor: one fixed-height card, three equal columns */
+.lighting__editor {
+  flex: 0 0 auto;
+  height: 272px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-sm);
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  padding: 14px 0;
+}
+
+/* In-place content cross-fade (opacity only; outer card/layout stays fixed). */
+.swap-stage {
+  min-width: 0;
+}
+
+.swap-stage--leaving {
+  animation: swapStageOut 70ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  pointer-events: none;
+}
+
+.swap-stage--entering {
+  animation: swapStageIn 140ms var(--ease-out) backwards;
+}
+
+/* Floating right-side lighting action panel internal content swap (perkey / music / GIF):
+   slightly slower cross-fade with gentler easing so the transition feels soft. */
+.swap-stage--soft.swap-stage--leaving {
+  animation: swapStageOut 170ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.swap-stage--soft.swap-stage--entering {
+  animation: swapStageIn 270ms cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+}
+
+.swap-stage--inline {
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Gentle upward fade-in: quick fade out, then rise 8px while fading in. */
+.swap-stage--lift.swap-stage--leaving {
+  animation: swapStageOut 90ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  pointer-events: none;
+}
+
+.swap-stage--lift.swap-stage--entering {
+  animation: swapStageLiftIn 400ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+/* Same-layer cross-fade: outgoing and incoming content overlap in one grid cell. */
+.swap-stage.swap-stage--crossing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.swap-stage--crossing > .swap-stage__layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.swap-stage--crossing > .swap-stage__layer--out {
+  pointer-events: none;
+  animation: swapStageOut 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.swap-stage--crossing > .swap-stage__layer--in {
+  animation: swapStageIn 320ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+@keyframes swapStageOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes swapStageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes swapStageLiftIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Remap function library category switch stage:
+   - non-keyboard <-> non-keyboard (e.g. 鼠标功能 -> 宏): bodies cross-fade in the same layer
+     while the “功能库” header stays mounted and completely static;
+   - switches involving 键盘按键: quick fade out, then gentle upward fade-in. */
+.remap-library-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.remap-library-stage--leaving {
+  animation: swapStageOut 90ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+  pointer-events: none;
+}
+
+.remap-library-stage--entering {
+  animation: swapStageLiftIn 400ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.remap-library-layers {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.remap-library-layers > .swap-stage__layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.remap-library-layers > .swap-stage__layer--out {
+  pointer-events: none;
+  animation: swapStageOut 320ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.remap-library-layers > .swap-stage__layer--in {
+  animation: swapStageIn 320ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+/* Perkey overview / presets title + panel cross-fade in place. */
+.perkey-title-swap {
+  display: grid;
+  grid-template-columns: auto;
+  grid-template-rows: auto;
+  align-items: center;
+}
+
+.perkey-title-swap > .swap-stage__layer {
+  display: block;
+}
+
+.swap-stage.swap-stage--crossing.perkey-title-swap {
+  grid-template-columns: auto;
+  grid-template-rows: auto;
+  align-items: center;
+}
+
+.editor-col {
+  min-width: 0;
+  min-height: 0;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-col + .editor-col {
+  border-left: 1px solid var(--line);
+}
+
+.editor-col__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 22px;
+  margin-bottom: 8px;
+}
+
+.editor-col__title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.effect-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.editor-col--effects .effect-grid {
+  margin-top: 0;
+  margin-bottom: auto;
+}
+
+.editor-col--effects .effect-grid--scroll {
+  margin-bottom: 0;
+}
+
+.effect-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: var(--surface-inset);
+  color: var(--ink-700);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 120ms var(--ease-soft), color 120ms var(--ease-soft),
+    box-shadow 120ms var(--ease-soft), transform 100ms var(--ease-out);
+}
+
+.effect-btn:hover {
+  background: var(--surface-inset-strong);
+  color: var(--ink-900);
+}
+
+.effect-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.effect-btn.is-active {
+  background: #18191a;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  animation: choicePop 160ms var(--ease-out);
+}
+
+.effect-btn svg {
+  flex: 0 0 auto;
+}
+
+.effect-btn__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tuning-stack {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 0;
+}
+
+.perkey-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.perkey-groups .effect-grid {
+  flex: 0 0 auto;
+}
+
+.perkey-fill-btn {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.perkey-tool-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.perkey-tool-row .effect-btn--icon {
+  padding: 0;
+  gap: 0;
+}
+
+.perkey-overview {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perkey-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-inset);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.perkey-card--lit {
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+.perkey-card--mini {
+  height: 84px;
+  gap: 8px;
+}
+
+.perkey-card__label {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink-500);
+  font-weight: 500;
+}
+
+.perkey-card__num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.perkey-card__num em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-500);
+}
+
+.perkey-card__brush {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.perkey-card__brush i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.perkey-overview__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.perkey-stat__value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--fs-sm2);
+  color: var(--ink-500);
+}
+
+.perkey-stat__value strong {
+  display: inline-block;
+  min-width: 2.2ch;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-placeholder {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-inset);
+  color: var(--ink-500);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.editor-placeholder__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-500);
+  flex: 0 0 auto;
+}
+
+.editor-placeholder__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.editor-placeholder--compact {
+  margin-top: 10px;
+}
+
+/* Music rhythm grid: same card size as basic effects, vertically scrollable */
+.effect-grid--scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  margin-right: -16px;
+  padding-right: 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+
+.effect-grid--scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.effect-grid--scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.effect-grid--scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.effect-grid--scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.effect-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.effect-btn:disabled:hover {
+  background: var(--surface-inset);
+  color: var(--ink-700);
+}
+
+.effect-btn--primary {
+  background: #ffffff;
+  color: var(--ink-900);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.effect-btn--primary:hover:not(:disabled) {
+  background: var(--surface-inset);
+  color: var(--ink-900);
+}
+
+.effect-btn--primary:disabled {
+  box-shadow: none;
+  background: var(--surface-inset);
+  color: var(--ink-700);
+}
+
+/* Per-key drawing tools (画笔 / 橡皮 / 选择) */
+.tool-tabs {
+  --tool-tab-w: 39px;
+  --tool-tab-gap: 2px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tool-tab-gap);
+  height: 24px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  flex: 0 0 auto;
+}
+
+.tool-tabs__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--tool-tab-w);
+  height: 20px;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px -1px rgba(0, 0, 0, 0.18);
+  transform: translate3d(
+    calc(var(--tool-active-index, 0) * (var(--tool-tab-w) + var(--tool-tab-gap))),
+    0,
+    0
+  );
+  transition: transform 220ms var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tool-tabs__btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tool-tab-w);
+  height: 20px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-600);
+  white-space: nowrap;
+  transition: color 140ms var(--ease-soft), transform 100ms var(--ease-out);
+}
+
+.tool-tabs__btn:active {
+  transform: scale(0.94);
+}
+
+.tool-tabs__btn:hover:not(.is-active) {
+  color: var(--ink-900);
+}
+
+.tool-tabs__btn.is-active {
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+/* Editor right column body cross-fade wrapper. */
+.editor-col__swap {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Music chromatic scheme panel (replaces the color picker while 多彩 is on) */
+.scheme-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scheme-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 34px;
+  padding: 0 2px;
+  flex: 0 0 auto;
+}
+
+.scheme-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  transition: transform 120ms var(--ease-out), box-shadow 140ms var(--ease-soft);
+}
+
+.scheme-swatch:hover {
+  transform: scale(1.08);
+}
+
+.scheme-swatch:active {
+  transform: scale(0.94);
+}
+
+.scheme-swatch.is-active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1b1c1d;
+}
+
+.scheme-tuning {
+  gap: 6px 14px;
+}
+
+.scheme-panel .ui-slider {
+  gap: 4px;
+}
+
+.scheme-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.switch-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-700);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+/* Music parameter matrix */
+.tuning-music {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tuning-music__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.tuning-music .ui-slider {
+  gap: 4px;
+}
+
+/* Two-column tuning grid (GIF calibration) */
+.tuning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.option-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  height: 20px;
+}
+
+.perkey-stat__bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--control-track);
+  overflow: hidden;
+}
+
+.perkey-stat__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--slider-fill-start), var(--slider-fill-end));
+  transition: width 160ms var(--ease-out);
+}
+
+/* GIF library + alignment controls */
+.gif-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.gif-grid--scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  padding-right: 4px;
+  align-content: start;
+}
+
+.gif-empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface-inset);
+  color: var(--ink-500);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.gif-empty__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.gif-empty__desc {
+  max-height: 48px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.gif-left {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gif-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gif-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 56px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--surface-inset);
+  color: var(--ink-700);
+  line-height: 1;
+  transition: background-color 120ms var(--ease-soft), color 120ms var(--ease-soft),
+    box-shadow 120ms var(--ease-soft), transform 100ms var(--ease-out);
+}
+
+.gif-tile:hover {
+  background: var(--surface-inset-strong);
+  color: var(--ink-900);
+}
+
+.gif-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.gif-tile.is-active {
+  background: #18191a;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  animation: choicePop 160ms var(--ease-out);
+}
+
+.gif-tile__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gif-tile__meta {
+  font-size: 10px;
+  color: var(--ink-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.gif-tile.is-active .gif-tile__meta {
+  color: color-mix(in srgb, var(--theme-on-accent) 68%, transparent);
+}
+
+.gif-tile svg {
+  flex: 0 0 auto;
+}
+
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+}
+
+.seg-row__label {
+  flex: 0 0 auto;
+  width: 36px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-500);
+  line-height: 1;
+}
+
+/* GIF calibration column */
+/* GIF frame preview (non-manual caliberation): 3-column LED thumbnails + status line */
+.gif-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gif-thumbs {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+
+.gif-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0;
+  padding: 0 0 40%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: #17181a;
+  overflow: hidden;
+  line-height: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 80px;
+  transition: border-color 120ms var(--ease-soft), transform 140ms var(--ease-out);
+}
+
+.gif-thumb:hover {
+  transform: translateY(-1px);
+}
+
+.gif-thumb:active {
+  transform: scale(0.98);
+}
+
+.gif-thumb:hover {
+  border-color: rgba(0, 0, 0, 0.22);
+}
+
+.gif-thumb.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+}
+
+.gif-thumb canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gif-thumb__num {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  z-index: 1;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.48);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.gif-thumb.is-active .gif-thumb__num {
+  background: #ffffff;
+  color: var(--ink-900);
+}
+
+.gif-preview__empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-inset);
+  border: 1px dashed var(--line-strong);
+  text-align: center;
+  overflow: hidden;
+}
+
+.gif-preview__empty-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-700);
+}
+
+.gif-preview__empty-detail {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--ink-500);
+}
+
+.gif-preview__meta {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 15px;
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--ink-500);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gif-preview__timing {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-400);
+}
+
+.gif-calibration {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.editor-actions .color-action-btn {
+  width: 92px;
+}
+
+.color-action-btn.is-live {
+  background: var(--accent-strong);
+}
+
+/* Subtle selection pop for toggle/tile buttons: transform only, short lived. */
+@keyframes choicePop {
+  0% {
+    transform: scale(0.95);
+  }
+  65% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+
+/* ---------- GIF tile actions (rename / delete) ---------- */
+.gif-tile-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.gif-tile-wrap .gif-tile {
+  width: 100%;
+}
+
+.gif-tile__actions {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.72;
+  transition: opacity 120ms var(--ease-soft);
+}
+
+.gif-tile-wrap:hover .gif-tile__actions,
+.gif-tile-wrap:focus-within .gif-tile__actions {
+  opacity: 1;
+}
+
+.gif-tile__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink-700);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  transition: background-color 120ms var(--ease-soft), color 120ms var(--ease-soft),
+    transform 100ms var(--ease-out);
+}
+
+.gif-tile__action:hover {
+  background: #ffffff;
+  color: var(--ink-900);
+}
+
+.gif-tile__action--danger:hover {
+  color: #b42318;
+}
+
+.gif-tile__action:active {
+  transform: scale(0.92);
+}
+
+/* ---------- Music title actions ---------- */
+.editor-col__title-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* ---------- Perkey overview / preset manager switch ---------- */
+.perkey-view-tabs {
+  --seg-gap: 3px;
+  --seg-pad: 2px;
+  --seg-btn-h: 22px;
+  flex: 0 0 auto;
+  width: 170px;
+  height: 26px;
+  border-radius: 9px;
+}
+
+.perkey-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.perkey-panel-swap {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.perkey-overview {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perkey-card--lit {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 12px 14px;
+  gap: 8px;
+}
+
+.perkey-card--mini {
+  height: 84px;
+  padding: 12px 14px;
+  gap: 8px;
+}
+
+/* Preset manager mirrors the GIF library column: toolbar + 2-column tile grid */
+.perkey-presets {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.perkey-presets__toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 22px;
+}
+
+.perkey-presets__toolbar .gif-head-actions {
+  gap: 4px;
+}
+
+.perkey-presets__toolbar .mini-btn {
+  padding: 0 7px;
+}
+
+.perkey-preset-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  align-content: start;
+}
+
+/* New GIF / perkey preset tiles ease in instead of popping. */
+.gif-tile-wrap {
+  animation: tileFadeIn 150ms var(--ease-out);
+}
+
+@keyframes tileFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-bottom__thumb,
+  .mode-thumb,
+  .segmented__thumb,
+  .tool-tabs__thumb {
+    transition: none;
+  }
+
+  .ui-modal,
+  .ui-modal__card,
+  .ui-modal--closing,
+  .ui-modal--closing .ui-modal__card {
+    animation: none;
+  }
+
+  .gif-tile-wrap {
+    animation: none;
+  }
+
+  .gif-thumb,
+  .scheme-swatch {
+    transition-property: color, background-color, border-color, box-shadow;
+  }
+
+  .gif-thumb:hover,
+  .gif-thumb:active,
+  .scheme-swatch:hover,
+  .scheme-swatch:active,
+  .swap-stage--leaving,
+  .swap-stage--entering,
+  .swap-stage--lift.swap-stage--leaving,
+  .swap-stage--lift.swap-stage--entering,
+  .swap-stage--soft.swap-stage--leaving,
+  .swap-stage--soft.swap-stage--entering,
+  .swap-stage--crossing > .swap-stage__layer,
+  .remap-library-stage--leaving,
+  .remap-library-stage--entering,
+  .remap-library-layers > .swap-stage__layer,
+  .lighting-action-panel,
+  .lighting-action-panel--leaving,
+  .lighting-action-panel--entering,
+  .lighting-action-panel__dot.is-live {
+    animation: none;
+  }
+
+  .lighting-action-panel__btn {
+    transition-property: color, background-color, border-color;
+  }
+
+  .lighting-action-panel__btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .ws-page--leaving .lighting__editor,
+  .ws-page--leaving .settings__editor,
+  .ws-page--leaving .ws-placeholder,
+  .ws-page--leaving .remap-cat-row,
+  .ws-page--leaving .lighting > .lighting__modes,
+  .ws-page--leaving .lighting__preview .lighting-action-panel,
+  .ws-page--leaving .remap-layer-side,
+  .ws-page--leaving .macro-preview-panel,
+  .ws-page--entering .lighting__editor,
+  .ws-page--entering .settings__editor,
+  .ws-page--entering .ws-placeholder,
+  .ws-page--entering .remap-cat-row,
+  .ws-page--entering .lighting > .lighting__modes,
+  .ws-page--entering .remap-layer-side,
+  .ws-page--entering .macro-preview-panel {
+    animation: none;
+  }
+
+  .ws-page--settings-out .settings__preview .kb {
+    transition: none;
+  }
+
+  .ws-tab,
+  .mode-tab,
+  .tool-tabs__btn,
+  .segmented__btn,
+  .effect-btn,
+  .gif-tile,
+  .mini-btn {
+    transition-property: color, background-color, border-color, box-shadow;
+  }
+
+  .ws-tab:active,
+  .mode-tab:active,
+  .tool-tabs__btn:active,
+  .segmented__btn:active,
+  .effect-btn:active,
+  .gif-tile:active,
+  .mini-btn:active {
+    transform: none;
+  }
+
+  .tool-tabs__btn.is-active,
+  .segmented__btn.is-active,
+  .effect-btn.is-active,
+  .gif-tile.is-active {
+    animation: none;
+  }
+}

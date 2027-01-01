@@ -1,0 +1,276 @@
+/* Global bottom-right notification overlay (device / apply / background switch / errors).
+   The overlay lives in its own transparent frameless window at the screen bottom-right,
+   independent of the main window and without using the Windows native notification UI. */
+
+html.gn-overlay-root,
+html.gn-overlay-root body,
+html.gn-overlay-root #gn-root {
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+html.gn-overlay-root {
+  --gn-width: 352px;
+  --gn-gap: 10px;
+  --gn-radius: 18px;
+  --gn-bg-alpha: 0.9;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+}
+
+html.gn-overlay-root body {
+  margin: 0;
+  width: var(--gn-width);
+}
+
+html.gn-overlay-root *,
+html.gn-overlay-root *::before,
+html.gn-overlay-root *::after {
+  box-sizing: border-box;
+}
+
+html.gn-overlay-root button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+html.gn-overlay-root button:focus-visible {
+  outline: none;
+}
+
+/* The overlay window is sized to this stack by main (bounds hug the cards), so visibility comes
+   from the reported stack height — no full-screen transparent click-catcher or click-through API. */
+.gn-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gn-gap);
+  width: var(--gn-width);
+}
+
+.gn-item {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 11px 13px 13px;
+  border-radius: var(--gn-radius);
+  background: rgba(255, 255, 255, var(--gn-bg-alpha));
+  cursor: pointer;
+  user-select: none;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+  backdrop-filter: blur(24px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 0 0 1px rgba(20, 24, 34, 0.04);
+  color: var(--ink-900);
+  animation: gnIn 240ms var(--ease-out) both;
+}
+
+:root[data-theme="dark"] .gn-item {
+  background: rgba(27, 30, 38, calc(var(--gn-bg-alpha) + 0.04));
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+  color: #f2f3f5;
+}
+
+.gn-item.is-leaving {
+  animation: gnOut 220ms var(--ease-soft) both;
+  pointer-events: none;
+}
+
+.gn-item__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: calc(var(--gn-radius) - 7px);
+  background: rgba(27, 28, 29, 0.08);
+  color: var(--ink-700);
+}
+
+:root[data-theme="dark"] .gn-item__icon {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+}
+
+.gn-item--success .gn-item__icon {
+  background: rgba(18, 138, 60, 0.12);
+  color: #128a3c;
+}
+
+.gn-item--warning .gn-item__icon {
+  background: rgba(181, 71, 8, 0.12);
+  color: #b54708;
+}
+
+.gn-item--error .gn-item__icon {
+  background: rgba(217, 45, 32, 0.11);
+  color: #d92d20;
+}
+
+:root[data-theme="dark"] .gn-item--success .gn-item__icon {
+  background: rgba(74, 222, 128, 0.15);
+  color: #5ee09a;
+}
+
+:root[data-theme="dark"] .gn-item--warning .gn-item__icon {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .gn-item--error .gn-item__icon {
+  background: rgba(255, 122, 112, 0.16);
+  color: #ff8a80;
+}
+
+.gn-item__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 1px;
+}
+
+.gn-item__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: inherit;
+}
+
+.gn-item__body {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-600);
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] .gn-item__body {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.gn-item__detail {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-400);
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] .gn-item__detail {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.gn-item__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--ink-400);
+  transition: background-color 140ms var(--ease-soft), color 140ms var(--ease-soft),
+    transform 110ms var(--ease-out);
+}
+
+.gn-item__close:hover {
+  background: rgba(27, 28, 29, 0.08);
+  color: var(--ink-900);
+}
+
+:root[data-theme="dark"] .gn-item__close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.gn-item__close:active {
+  transform: scale(0.9);
+}
+
+/* Opacity + scale only: the window hugs the stack, so translate animations would clip. */
+@keyframes gnIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gnOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Compact density: tighter padding, smaller icon/type, still same structure. */
+html.gn-overlay-root.gn-overlay--compact .gn-item {
+  padding: 10px 9px 10px 10px;
+  gap: 9px;
+}
+
+html.gn-overlay-root.gn-overlay--compact .gn-item__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: calc(var(--gn-radius) - 8px);
+}
+
+html.gn-overlay-root.gn-overlay--compact .gn-item__content {
+  gap: 2px;
+  padding-top: 0;
+}
+
+html.gn-overlay-root.gn-overlay--compact .gn-item__title {
+  font-size: 12px;
+}
+
+html.gn-overlay-root.gn-overlay--compact .gn-item__body {
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+
+html.gn-overlay-root.gn-overlay--compact .gn-item__detail {
+  font-size: 10.5px;
+}
+
+html.gn-overlay-root.gn-overlay--compact .gn-item__close {
+  width: 20px;
+  height: 20px;
+  margin-top: 0;
+}
+
+/* Animation switch in notification settings (cards still stack/unstack immediately). */
+html.gn-overlay-root.gn-overlay--no-anim .gn-item,
+html.gn-overlay-root.gn-overlay--no-anim .gn-item.is-leaving {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-item,
+  .gn-item.is-leaving {
+    animation: none;
+  }
+}

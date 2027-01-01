@@ -1,0 +1,154 @@
+{
+  "id": "twoinhub.keyboard.lingbao.k108pro",
+  "displayName": {
+    "zh": "凌豹K108Pro",
+    "en": "Lingbao K108Pro"
+  },
+  "description": {
+    "zh": "凌豹K108Pro 键盘功能模块，支持 USB 有线 / 2.4G 无线双模连接。",
+    "en": "Keyboard feature module for the Lingbao K108Pro with USB wired / 2.4G wireless dual-mode support."
+  },
+  "version": "0.1.0",
+  "sdk": "1.0",
+  "kind": "keyboard",
+  "enabled": true,
+  "capabilities": [
+    "lighting",
+    "perkey",
+    "remap",
+    "macro",
+    "screen",
+    "settings",
+    "backgroundOutput"
+  ],
+  "capabilityDetails": [
+    {
+      "label": "灯光配置",
+      "value": "灯光配置",
+      "tags": [
+        "固件灯效",
+        "逐键定色",
+        "音乐律动",
+        "GIF 灯效"
+      ]
+    },
+    {
+      "label": "按键指派",
+      "value": "按键指派",
+      "tags": [
+        "双模映射",
+        "默认 / FN",
+        "写入键盘"
+      ]
+    },
+    {
+      "label": "宏编辑",
+      "value": "宏编辑",
+      "tags": [
+        "键鼠录制",
+        "三种触发",
+        "同步宏表"
+      ]
+    },
+    {
+      "label": "屏幕动画",
+      "value": "屏幕动画",
+      "tags": [
+        "240×135",
+        "最多 40 帧",
+        "图片 / GIF",
+        "图层"
+      ]
+    },
+    {
+      "label": "键盘设置",
+      "value": "键盘设置",
+      "tags": [
+        "响应时间",
+        "休眠",
+        "禁用按键",
+        "WASD / MAC 预览"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "label": "适配设备",
+      "value": "凌豹K108Pro · 104 键 · 104 灯位"
+    },
+    {
+      "label": "连接方式",
+      "value": "USB 有线 / 2.4G 无线"
+    }
+  ],
+  "openSource": [
+    {
+      "name": "React / React DOM",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates",
+      "url": "https://github.com/facebook/react"
+    },
+    {
+      "name": "Radix UI Primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 WorkOS",
+      "url": "https://github.com/radix-ui/primitives"
+    },
+    {
+      "name": "Lucide Icons (lucide-react)",
+      "license": "ISC",
+      "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "note": "部分图标源自 Feather，MIT License，Copyright (c) 2013-present Cole Bemis",
+      "url": "https://github.com/lucide-icons/lucide"
+    }
+  ],
+  "frontend": {
+    "entry": "frontend/keyboard.js",
+    "style": "frontend/keyboard.css"
+  },
+  "backend": {
+    "entry": "backend/backend.cjs"
+  },
+  "presentation": {
+    "defaultSkinIndex": 0,
+    "skins": [
+      {
+        "name": "原厂银",
+        "color": "#c8c9d4",
+        "img": "assets/skins/0.webp",
+        "blurb": "K108 PRO · 浅银原厂配色"
+      }
+    ]
+  },
+  "permissions": [
+    "hid.read",
+    "hid.write",
+    "storage.self"
+  ],
+  "hidFilters": [
+    {
+      "vendorId": "0x38A6",
+      "productId": "0x2713",
+      "usagePage": "0xFF00",
+      "usage": "0x01",
+      "role": "command",
+      "required": true
+    },
+    {
+      "vendorId": "0x38A6",
+      "productId": "0x2713",
+      "usagePage": "0xFF00",
+      "usage": "0x02",
+      "role": "screen",
+      "required": false
+    },
+    {
+      "vendorId": "0x05AC",
+      "productId": "0x024F",
+      "usagePage": "0xFF00",
+      "usage": "0x01",
+      "role": "command",
+      "required": false
+    }
+  ]
+}

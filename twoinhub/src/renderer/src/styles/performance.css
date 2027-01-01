@@ -1,0 +1,29 @@
+/* Performance mode (设置 → 基础设置 → 性能模式):
+   Keep the UI simple and cheap: every glass card/capsule uses a flat solid background
+   and all backdrop filters are disabled. Normal disable-animation rules live in global.css. */
+
+:root[data-reduce-motion='true'] {
+  --gp-panel-bg: var(--card-bg-solid) !important;
+  --gp-float-bg: var(--card-bg-solid) !important;
+  --gp-popover-bg: var(--card-bg-solid) !important;
+  --gp-thumb-bg: var(--card-bg-solid) !important;
+  --gp-inner-bg: color-mix(in srgb, var(--card-bg-solid) 90%, var(--ink-900) 10%) !important;
+  --gp-inner-tint: color-mix(in srgb, var(--card-bg-solid) 94%, var(--ink-900) 6%) !important;
+  --gp-panel-border: var(--line) !important;
+  --gp-float-border: var(--line) !important;
+}
+
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] *::before,
+:root[data-reduce-motion='true'] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-reduce-motion='true'] .profiles-overlay {
+  background: var(--card-bg-solid) !important;
+}
+
+:root[data-reduce-motion='true'] .app-frame .theme-preview__card {
+  background: var(--card-bg-solid) !important;
+}

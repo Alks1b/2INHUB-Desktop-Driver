@@ -1,0 +1,133 @@
+@font-face {
+  font-family: "MiSans";
+  src: url("/assets/fonts/MiSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MiSans";
+  src: url("/assets/fonts/MiSans-Semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --font-sans: "MiSans", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+
+  /* Backdrop & surfaces: two glass levels only (page + card) */
+  --bg-base: #f0f0f0;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --card-bg: rgba(255, 255, 255, 0.74);
+  --card-bg-solid: #ffffff;
+  --surface-inset: rgba(232, 233, 234, 0.72);
+  --surface-inset-strong: rgba(221, 222, 223, 0.9);
+  --surface-hover: rgba(255, 255, 255, 0.92);
+
+  /* Ink */
+  --ink-900: #111213;
+  --ink-800: #1f2022;
+  --ink-700: #343537;
+  --ink-600: #4a4c4e;
+  --ink-500: #5f6163;
+  --ink-400: #7b7d81;
+  --ink-300: #c6c7c9;
+
+  /* Brand */
+  --accent: #1b1c1d;
+  --accent-strong: #0d0e0e;
+  --accent-soft: #e9eaeb;
+  --accent-ink: #1b1c1d;
+
+  /* Semantic (single meaning per hue) */
+  --success: #128a3c;
+  --success-bright: #12b76a;
+  --success-soft: #e3f6e9;
+  --warn: #b54708;
+  --warn-soft: #fef3d6;
+  --draft: #c2410c;
+  --draft-soft: #fff1e6;
+  --danger: #d92d20;
+  --danger-soft: #fee4e2;
+
+  /* Lines */
+  --line: rgba(0, 0, 0, 0.1);
+  --line-strong: rgba(0, 0, 0, 0.17);
+  --line-glass: rgba(255, 255, 255, 0.74);
+
+  /* Radii: three steps + pill */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Elevation: two levels */
+  --shadow-sm: 0 10px 26px -12px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 24px 52px -18px rgba(0, 0, 0, 0.3);
+  --shadow-pill: 0 10px 26px -12px rgba(38, 50, 84, 0.32),
+    0 2px 6px -2px rgba(38, 50, 84, 0.14);
+
+  /* Type scale (minimum 11.5px) */
+  --fs-xs: 11.5px;
+  --fs-sm: 12px;
+  --fs-sm2: 12.5px;
+  --fs-base: 13.5px;
+  --fs-md: 14px;
+  --fs-lg: 15px;
+  --fs-xl: 19px;
+  --fs-2xl: 30px;
+
+  /* Flat keycap & keyboard frame (MCHOSE-style render reference) */
+  --kb-frame-bg: #f6f6f7;
+  --kb-frame-border: rgba(0, 0, 0, 0.1);
+  --kb-frame-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.28);
+  --keycap-bg: #ecedee;
+  --keycap-border: rgba(0, 0, 0, 0.1);
+  --keycap-edge: rgba(0, 0, 0, 0.16);
+  --keycap-text: #424445;
+  /* Lit keycap face: 50% LED color mixed with keycap base; full LED hue stays on border. */
+  --keycap-led-mix: 50%;
+  --keycap-select-ring-width: 1.5px;
+  --kb-module-bg: #202122;
+  --kb-knob-bg: #4b4d4f;
+
+  /* Glass-compatible form controls (slider / switch / picker handles) */
+  --control-track: rgba(24, 32, 54, 0.18);
+  --control-track-ring: inset 0 0 0 1px rgba(30, 40, 64, 0.12);
+  --control-fill: rgba(30, 31, 32, 0.68);
+  --control-fill-strong: #2a2b2c;
+  --control-thumb-bg: rgba(255, 255, 255, 0.88);
+  --control-thumb-border: rgba(0, 0, 0, 0.12);
+  --control-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --control-thumb-ring: 0 0 0 3px rgba(20, 21, 22, 0.16);
+
+  /* Slider (pill track + gray-to-black gradient fill + ring-center thumb) */
+  --slider-height: 20px;
+  --slider-thumb-size: 20px;
+  --slider-thumb-inset: 10px;
+  --slider-thumb-core-size: 11px;
+  --slider-cap-radius: 10px;
+  --slider-track-bg: rgba(24, 32, 54, 0.18);
+  --slider-thumb-bg: #f2f3f3;
+  --slider-fill-start: #9d9fa1;
+  --slider-fill-end: #18191b;
+  /* Selected-state outer ring: derived from ink-900 so dark/other themes adapt automatically.
+     Override --slider-halo directly if a theme needs a custom tint. */
+  --slider-halo-size: 4px;
+  --slider-halo: rgba(0, 0, 0, 0.11);
+  --slider-halo: color-mix(in srgb, var(--ink-900) 11%, transparent);
+
+  /* Layout */
+  --topbar-height: 70px;
+  --content-pad-x: 30px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}

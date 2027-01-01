@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "paths": {
+      "@shared/config": ["./shared/config.ts"],
+      "@shared/bindings": ["./shared/bindings.ts"],
+      "@shared/macros": ["./shared/macros.ts"],
+      "@shared/module-meta": ["./shared/module.ts"],
+      "@shared/*": ["../../src/shared/*"]
+    }
+  },
+  "include": ["main/**/*.ts", "shared/**/*.ts"]
+}

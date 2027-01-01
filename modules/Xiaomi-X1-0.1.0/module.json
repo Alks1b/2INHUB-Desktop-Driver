@@ -1,0 +1,139 @@
+{
+  "id": "twoinhub.mouse.xiaomi.x1",
+  "displayName": {
+    "zh": "小米鼠标 X1",
+    "en": "Xiaomi Mouse X1"
+  },
+  "description": {
+    "zh": "小米鼠标 X1 驱动配套模块：DPI 灵敏度与逐档指示灯颜色、6 键按键指派（含底部 DPI 键）、宏编辑（8 槽设备宏表同步，支持鼠标移动事件）、回报率与传感器参数、电量与鼠标设置；支持 USB 有线与 2.4G 无线连接。",
+    "en": "Companion driver module for Xiaomi Mouse X1: DPI sensitivity with per-stage indicator colors, 6-button remapping (including the bottom DPI button), macro editing with device sync and mouse move events, polling and sensor parameters, battery and mouse settings; supports USB wired and 2.4G wireless connections."
+  },
+  "version": "0.1.0",
+  "sdk": "1.0",
+  "kind": "mouse",
+  "enabled": true,
+  "capabilities": [
+    "dpi",
+    "performance",
+    "remap",
+    "lighting",
+    "battery"
+  ],
+  "capabilityDetails": [
+    {
+      "label": "DPI 灵敏度",
+      "value": "50–26000 DPI，支持档位数量、活动档位、X/Y 独立调节与逐档灯光颜色（灯光随 DPI 切换）",
+      "tags": [
+        "DPI"
+      ]
+    },
+    {
+      "label": "回报率与传感器",
+      "value": "125–8000Hz 报告率、静默高度、MotionSync、波浪修正、直线修正",
+      "tags": [
+        "性能"
+      ]
+    },
+    {
+      "label": "按键自定义",
+      "value": "6 个可编程键位（左/右/中/后退/前进/底部 DPI 键），支持常规/DPI/键盘/组合键/多媒体与系统/宏动作写入设备",
+      "tags": [
+        "改键"
+      ]
+    },
+    {
+      "label": "灯光与状态",
+      "value": "DPI 档位 RGB 指示灯开关/亮度/逐档颜色，实时电量与充电状态展示",
+      "tags": [
+        "状态"
+      ]
+    },
+    {
+      "label": "宏编辑",
+      "value": "固定 8 个宏槽（宏 1–宏 8），单宏最多 125 动作；支持键盘/鼠标按键与鼠标移动事件录制、试放与设备宏表同步",
+      "tags": [
+        "宏"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "label": "支持型号",
+      "value": "小米鼠标 X1（USB 有线 0x50A6 / 2.4G 接收器 0x50A5）"
+    },
+    {
+      "label": "控制接口",
+      "value": "MI_02（UsagePage 0xFFFF，65 字节 Feature 报告）"
+    }
+  ],
+  "openSource": [
+    {
+      "name": "React",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+      "note": "界面渲染；复用主程序 React 实例",
+      "url": "https://react.dev/"
+    },
+    {
+      "name": "Radix UI",
+      "license": "MIT",
+      "copyright": "Copyright (c) WorkOS",
+      "note": "Tooltip / Switch / Dialog 等无头无障碍交互原语（经由壳层共享组件）",
+      "url": "https://www.radix-ui.com/"
+    },
+    {
+      "name": "Lucide",
+      "license": "ISC",
+      "copyright": "Copyright (c) Lucide Contributors",
+      "note": "图标组件",
+      "url": "https://lucide.dev/"
+    }
+  ],
+  "frontend": {
+    "entry": "frontend/mouse.js",
+    "style": "frontend/mouse.css"
+  },
+  "backend": {
+    "entry": "backend/backend.cjs"
+  },
+  "presentation": {
+    "defaultSkinIndex": 0,
+    "skins": [
+      {
+        "name": "白雾",
+        "color": "#E8EAEE",
+        "img": "assets/skins/0.png",
+        "blurb": "小米鼠标 X1 · 白雾"
+      },
+      {
+        "name": "黑墨",
+        "color": "#2B2C30",
+        "img": "assets/skins/1.png",
+        "blurb": "小米鼠标 X1 · 黑墨"
+      }
+    ]
+  },
+  "permissions": [
+    "hid.read",
+    "hid.write",
+    "storage.self"
+  ],
+  "hidFilters": [
+    {
+      "vendorId": "0x2717",
+      "productId": "0x50A6",
+      "usagePage": "0xFFFF",
+      "usage": "0x01",
+      "role": "command",
+      "required": true
+    },
+    {
+      "vendorId": "0x2717",
+      "productId": "0x50A5",
+      "usagePage": "0xFFFF",
+      "usage": "0x01",
+      "role": "command",
+      "required": false
+    }
+  ]
+}

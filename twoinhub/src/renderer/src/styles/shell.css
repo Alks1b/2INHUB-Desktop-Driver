@@ -1,0 +1,328 @@
+/* ---------- Top bar (content structure references MCHOSE desktop shell) ---------- */
+
+.topbar {
+  position: relative;
+  /* Keep the top bar above the full-screen page transition veil (z-index 110). */
+  z-index: 115;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--topbar-height);
+  padding: 14px 16px 0 18px;
+  -webkit-app-region: drag;
+}
+
+.topbar__group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  -webkit-app-region: no-drag;
+}
+
+.topbar__drag {
+  flex: 1 1 auto;
+  align-self: stretch;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  border: 0;
+  box-shadow: var(--gp-highlight), var(--gp-shadow);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-soft);
+}
+
+.brand-pill:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.brand-pill:active {
+  transform: scale(0.985);
+}
+
+.brand-pill img {
+  height: 100%;
+  width: auto;
+  display: block;
+  border-radius: inherit;
+}
+
+.pill-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 46px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-pill);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 108px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-700);
+  font-size: var(--fs-base);
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-soft), color 140ms var(--ease-soft),
+    box-shadow 140ms var(--ease-soft), transform 110ms var(--ease-out);
+}
+
+.pill-link:active {
+  transform: scale(0.96);
+}
+
+.pill-link svg {
+  color: var(--ink-500);
+  transition: color 140ms var(--ease-soft);
+}
+
+.pill-link:hover {
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink-900);
+}
+
+.pill-link:hover svg {
+  color: var(--ink-700);
+}
+
+.pill-link.is-active {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink-900);
+  font-weight: 600;
+  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.18);
+}
+
+.pill-link.is-active svg {
+  color: var(--accent);
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--ink-700);
+  transition: background-color 140ms var(--ease-soft), color 140ms var(--ease-soft),
+    transform 110ms var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn:hover,
+.icon-btn[data-state="open"] {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink-900);
+}
+
+.icon-btn__dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f04438;
+  border: 1.5px solid #ffffff;
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 2px;
+}
+
+.window-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-pill);
+  backdrop-filter: blur(18px) saturate(1.4);
+  color: var(--ink-700);
+  transition: background-color 140ms var(--ease-soft), color 140ms var(--ease-soft),
+    transform 120ms var(--ease-out), border-color 140ms var(--ease-soft);
+}
+
+.window-btn:hover {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink-900);
+}
+
+.window-btn:active {
+  transform: scale(0.95);
+}
+
+.window-btn--close:hover {
+  background: #d92d20;
+  border-color: #d92d20;
+  color: #ffffff;
+}
+
+/* ---------- App main ---------- */
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Full-screen page transition (frosted curtain sweep) ---------- */
+
+.page-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 110;
+  overflow: hidden;
+  pointer-events: auto;
+  background: linear-gradient(
+    155deg,
+    rgba(248, 250, 253, 0.96) 0%,
+    rgba(230, 235, 244, 0.93) 54%,
+    rgba(241, 244, 249, 0.95) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+  backdrop-filter: blur(26px) saturate(1.25);
+  will-change: transform;
+}
+
+.page-transition::before {
+  content: "";
+  position: absolute;
+  inset: -10% -20%;
+  background: radial-gradient(46% 50% at 50% 42%, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0) 70%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.page-transition--cover {
+  animation: pageTransitionCover 240ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.page-transition--reveal {
+  animation: pageTransitionReveal 460ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.page-transition--cover.page-transition--back {
+  animation-name: pageTransitionCoverBack;
+}
+
+.page-transition--reveal.page-transition--back {
+  animation-name: pageTransitionRevealBack;
+}
+
+@keyframes pageTransitionCover {
+  from {
+    transform: translate3d(0, 102%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageTransitionReveal {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -102%, 0);
+  }
+}
+
+@keyframes pageTransitionCoverBack {
+  from {
+    transform: translate3d(0, -102%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes pageTransitionRevealBack {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 102%, 0);
+  }
+}
+
+:root[data-theme="dark"] .page-transition {
+  background: linear-gradient(
+    155deg,
+    rgba(25, 28, 37, 0.96) 0%,
+    rgba(11, 13, 19, 0.94) 54%,
+    rgba(19, 22, 30, 0.96) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="dark"] .page-transition::before {
+  background: radial-gradient(46% 50% at 50% 42%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none;
+  }
+}
+
+/* Narrow viewport (including 130% UI scale): let the top bar groups shrink and
+   collapse nav labels to icons so the window controls are never clipped. */
+@media (max-width: 1060px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+  .topbar__group {
+    min-width: max-content;
+  }
+  .pill-link {
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 0;
+    gap: 0;
+  }
+  .orb-tray {
+    justify-self: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .orb-tray::-webkit-scrollbar {
+    display: none;
+  }
+}

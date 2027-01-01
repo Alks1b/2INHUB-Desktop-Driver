@@ -1,0 +1,600 @@
+/* ---------- Keyboard settings page ---------- */
+
+.settings {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings__top {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings__preview {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.settings__preview .kb {
+  /* 键盘预览比其它配置页更小一些，为下方更高的设置卡片与右侧电量面板让出空间 */
+  width: min(724px, calc(100% - 484px), calc((100vh - 604px) * 3.114));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* 进入设置页的两套缩放动画：缩放结束后底部卡片才出现。 */
+.settings__preview--from-page .kb {
+  /* 从其他配置页切入：从共用 924px 预览（924/724 ≈ 1.2762；+9px 补偿中心高度差）
+     按屏幕缩放曲线柔和落到设置页 724px 预览。 */
+  transition: transform 560ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.settings__preview--from-page:not(.is-entered) .kb {
+  transform: translate3d(0, 9px, 0) scale(1.2762);
+}
+
+/* ---------- Device info strip (inside the bottom card) ---------- */
+
+.settings-device {
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 9px 22px;
+  background: rgba(246, 247, 248, 0.62);
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-device__identity-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-device__thumb {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.settings-device__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.settings-device__eyebrow {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.settings-device__sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 12px;
+  background: var(--line);
+}
+
+.settings-device__name {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-900);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-device__pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-700);
+  white-space: nowrap;
+}
+
+.settings-device__pill.is-online {
+  background: var(--success-soft);
+  border-color: transparent;
+  color: var(--success);
+}
+
+.settings-device__pill.is-offline,
+.settings-device__pill.is-idle {
+  color: var(--ink-500);
+}
+
+.settings-device__live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.settings-device__list {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.settings-device__list > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.settings-device__list dt {
+  font-size: 11.5px;
+  color: var(--ink-500);
+  line-height: 1.2;
+}
+
+.settings-device__list dd {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-800);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.settings-device__list dd svg {
+  flex: 0 0 auto;
+  color: var(--ink-500);
+}
+
+/* ---------- Bottom editor card ---------- */
+
+.settings__editor {
+  flex: 0 0 auto;
+  height: 336px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.settings__grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  padding: 8px 0 6px;
+}
+
+.editor-col--settings-tap,
+.editor-col--settings-behavior,
+.editor-col--settings-appearance {
+  overflow: hidden;
+}
+
+/* 三栏共用同一套 5 行纵向节奏：中列 5 个开关各占一行（每行 42px），
+   左列与右列的行块也按行对齐，保证跨列标题 / 标签 / 滑轨在同一水平线上。 */
+.settings-tap-body,
+.settings-appearance-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+
+.settings-tap-body {
+  position: relative;
+}
+
+.settings-tap__switch {
+  grid-row: 1;
+  height: 100%;
+}
+
+.settings-tap__slider {
+  min-height: 0;
+}
+
+.settings-tap__slider--sleep {
+  grid-row: 2 / span 2;
+}
+
+.settings-tap__slider--polling {
+  grid-row: 4 / span 2;
+}
+
+/* 滑块在 2 行高的块内上下分布：标题行中心对齐块首行中心，滑轨中心对齐块次行中心。 */
+.settings-tap-body .settings-tap__slider .ui-slider {
+  height: 100%;
+  justify-content: space-between;
+  gap: 0;
+  padding: 10px 0 11px;
+}
+
+/* 分割线与中列第 3 / 第 4 行之间的行分割线同高（60%）。 */
+.settings-tap-body .settings-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  margin: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.settings-field__heading {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-900);
+  line-height: 1.2;
+}
+
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.settings-switch-row__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-900);
+  line-height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.settings-mini-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.settings-divider {
+  flex: 0 0 auto;
+  height: 1px;
+  margin: 8px 0;
+  background: var(--line);
+}
+
+.settings__grid .ui-slider {
+  gap: 4px;
+}
+
+.settings__grid .ui-slider__label {
+  font-size: 12.5px;
+}
+
+.settings-inline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+}
+
+.settings-section-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-700);
+  white-space: nowrap;
+}
+
+.settings-section-head svg {
+  color: var(--ink-500);
+}
+
+.settings-clock-btn {
+  flex: 0 0 auto;
+  height: 24px;
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.settings-clock-btn:disabled {
+  opacity: 0.45;
+}
+
+.settings-clock-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-clock-meta > span {
+  display: block;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-clock-feedback.is-ok {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.settings-clock-feedback.is-error {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* 中列：5 项开关等分列高，行间细分割线，填满卡片不显空。 */
+.settings-behavior-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.settings-behavior-list .settings-switch-row {
+  flex: 1 1 0;
+  max-height: 48px;
+}
+
+.settings-behavior-list .settings-switch-row + .settings-switch-row {
+  border-top: 1px solid var(--line);
+}
+
+/* 右列：标题对齐第 1 行，9 款设备配色铺满第 2–5 行（3×3 等分）。 */
+.settings-appearance__heading {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.settings-skins {
+  grid-row: 2 / 6;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 0 8px;
+}
+
+.settings-skin {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 2px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 140ms var(--ease-soft), border-color 140ms var(--ease-soft),
+    box-shadow 140ms var(--ease-soft), transform 110ms var(--ease-out);
+}
+
+.settings-skin:hover:not(.is-active) {
+  background: var(--surface-inset);
+}
+
+.settings-skin:active {
+  transform: scale(0.96);
+}
+
+.settings-skin.is-active {
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: 0 5px 14px -9px rgba(0, 0, 0, 0.32);
+}
+
+.settings-skin__swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 2px 6px -2px rgba(0, 0, 0, 0.22);
+}
+
+.settings-skin__name {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-skin.is-active .settings-skin__name {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.settings-reset-btn {
+  flex: 0 0 auto;
+  height: 24px;
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+/* Bottom status strip */
+.settings__status {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 22px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-500);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.settings__status > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings__status.is-saving {
+  color: var(--ink-600);
+}
+
+.settings__status.is-ok {
+  color: var(--ink-700);
+}
+
+.settings__status.is-ok svg {
+  color: var(--success);
+}
+
+.settings__status.is-error {
+  color: var(--danger);
+}
+
+.settings__status-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-400);
+}
+
+.settings__status svg {
+  flex: 0 0 auto;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-skin {
+    transition: none;
+  }
+
+  .settings-skin:active {
+    transform: none;
+  }
+
+  .settings__preview .kb {
+    transition: none;
+  }
+
+  .settings__preview:not(.is-entered) .kb {
+    transform: none;
+  }
+
+}
+
+/* 恢复出厂设置：放在底部状态条右侧，避免挤压外观配色列 */
+.settings__status .settings-factory-btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.settings__status .settings-factory-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 10%, #ffffff);
+}
+
+.settings__status .settings-factory-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

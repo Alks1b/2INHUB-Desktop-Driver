@@ -1,0 +1,54 @@
+appId: com.twoinhub.desktop
+productName: 2InHub
+electronDist: node_modules/electron/dist
+electronLanguages:
+  - zh-CN
+  - en-US
+copyright: Copyright © 2026 2InHub
+
+fileAssociations:
+  - ext: 2inmod
+    name: 2InHub Module Package
+    description: 2InHub module package
+    role: Viewer
+    mimeType: application/x-2inhub-module
+
+directories:
+  buildResources: resources
+  output: release-nomodules
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources
+    to: .
+
+asar: true
+
+artifactName: 2InHub-${version}-win-${arch}-nomodules.${ext}
+
+win:
+  target:
+    - nsis
+  icon: resources/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+
+mac:
+  target:
+    - dmg
+  icon: resources/icon.icns
+  category: public.app-category.utilities
+
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: resources/icon.png
+  category: Utility
+  maintainer: 2InHub

@@ -1,0 +1,69 @@
+appId: com.twoinhub.desktop
+productName: 2InHub
+electronDist: node_modules/electron/dist
+electronLanguages:
+  - zh-CN
+  - en-US
+copyright: Copyright © 2026 2InHub
+
+fileAssociations:
+  - ext: 2inmod
+    name: 2InHub Module Package
+    description: 2InHub module package
+    role: Viewer
+    mimeType: application/x-2inhub-module
+
+directories:
+  buildResources: resources
+  output: release-g5-ks99
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources
+    to: .
+  # Lingbao G5 family (K75 / K87 / K98 / MK75).
+  - from: ../modules/Lingbao-G5-0.1.0/module.json
+    to: modules/Lingbao-G5-0.1.0/module.json
+  - from: ../modules/Lingbao-G5-0.1.0/frontend
+    to: modules/Lingbao-G5-0.1.0/frontend
+  - from: ../modules/Lingbao-G5-0.1.0/backend
+    to: modules/Lingbao-G5-0.1.0/backend
+  - from: ../modules/Lingbao-G5-0.1.0/assets
+    to: modules/Lingbao-G5-0.1.0/assets
+  - from: ../modules/Lingbao-G5-0.1.0/data
+    to: modules/Lingbao-G5-0.1.0/data
+  # Redragon KS99.
+  - from: ../modules/Redragon-KS99-0.1.1/module.json
+    to: modules/Redragon-KS99-0.1.1/module.json
+  - from: ../modules/Redragon-KS99-0.1.1/frontend
+    to: modules/Redragon-KS99-0.1.1/frontend
+  - from: ../modules/Redragon-KS99-0.1.1/backend
+    to: modules/Redragon-KS99-0.1.1/backend
+  - from: ../modules/Redragon-KS99-0.1.1/assets
+    to: modules/Redragon-KS99-0.1.1/assets
+  - from: ../modules/Redragon-KS99-0.1.1/data
+    to: modules/Redragon-KS99-0.1.1/data
+  # Read-only diagnostics module.
+  - from: ../modules/TwoInHub-Diagnostics-0.1.0/module.json
+    to: modules/TwoInHub-Diagnostics-0.1.0/module.json
+  - from: ../modules/TwoInHub-Diagnostics-0.1.0/frontend
+    to: modules/TwoInHub-Diagnostics-0.1.0/frontend
+  - from: ../modules/TwoInHub-Diagnostics-0.1.0/backend
+    to: modules/TwoInHub-Diagnostics-0.1.0/backend
+
+asar: true
+
+artifactName: 2InHub-${version}-g5-ks99-diagnostics-win-${arch}.${ext}
+
+win:
+  target:
+    - nsis
+  icon: resources/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false

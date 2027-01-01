@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "paths": {
+      "@/components/ui/*": ["../../src/renderer/src/components/ui/*"],
+      "@/*": ["./src/*"],
+      "@shared/config": ["./shared/config.ts"],
+      "@shared/bindings": ["./shared/bindings.ts"],
+      "@shared/macros": ["./shared/macros.ts"],
+      "@shared/module-meta": ["./shared/module.ts"],
+      "@shared/*": ["../../src/shared/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/env.d.ts"]
+}

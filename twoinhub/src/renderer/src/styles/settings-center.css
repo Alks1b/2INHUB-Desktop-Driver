@@ -1,0 +1,544 @@
+/* ==========================================================================
+   Settings center: global settings / theme / modules share the keyboard
+   workspace proportions (topbar 70, content max 1300, bottom capsule nav 46).
+   ========================================================================== */
+
+.settings-center-shell {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 8px 40px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-center-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Section switch mirrors the keyboard workspace: old card fades out 90ms,
+   new card lifts in over 420ms while the bottom nav thumb slides in parallel.
+   Animate the card itself (not an ancestor with opacity/transform) so its
+   backdrop blur stays active from the first frame. */
+.settings-center-shell[data-center-phase="leaving"] .settings-center-page > * {
+  animation: settingsCenterOut 90ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+.settings-center-shell[data-center-phase="leaving"] .settings-center-page {
+  pointer-events: none;
+}
+
+.settings-center-shell[data-center-phase="entering"] .settings-center-page > * {
+  animation: settingsCenterIn 400ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+@keyframes settingsCenterOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -2px, 0) scale(0.997);
+  }
+}
+
+@keyframes settingsCenterIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.theme-page.settings-center-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 10px;
+}
+
+/* Header follows the keyboard workspace heading: plain text on the wallpaper. */
+.settings-center-page .theme-header {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 4px;
+  gap: 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.settings-center-page .theme-heading h1 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink-900);
+}
+
+.settings-center-page .theme-heading p {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-500);
+}
+
+.settings-center-page .theme-reset,
+.settings-center-page .modules-import-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 12.5px;
+}
+
+.settings-center-page .theme-reset {
+  background: var(--gp-float-bg);
+  border: 1px solid var(--gp-float-border);
+  box-shadow: var(--gp-highlight);
+}
+
+.settings-center-page .theme-reset:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.settings-center-page .theme-layout {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr) 310px;
+}
+
+.settings-center-page .modules-layout {
+  gap: 0;
+  grid-template-columns: 302px minmax(0, 1fr);
+}
+
+/* One frosted slab for the whole upper area; columns are separated by a line. */
+.settings-center-card,
+.settings-center-page .theme-layout.settings-center-card,
+.settings-center-page .modules-layout.settings-center-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--gp-panel-bg);
+  border: 1px solid var(--gp-panel-border);
+  box-shadow: var(--gp-highlight), var(--gp-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-panel-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-panel-blur)) saturate(var(--theme-glass-sat, 1.45));
+}
+
+.app-frame .settings-center-card .theme-panel,
+.app-frame .settings-center-card .theme-preview,
+.app-frame .settings-center-card .modules-list-panel,
+.app-frame .settings-center-card .modules-detail-panel {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.settings-center-page .theme-panel {
+  padding: 18px;
+  gap: 17px;
+}
+
+.settings-center-page .theme-layout > .theme-panel {
+  margin-right: 8px;
+}
+
+.settings-center-page .modules-list-panel {
+  padding: 16px;
+  gap: 12px;
+}
+
+/* Inset column dividers: 1px line aligned to the panel padding, never touching
+   the rounded card edge. */
+.app-frame .settings-center-card .theme-preview,
+.settings-center-page .modules-list-panel,
+.settings-summary {
+  position: relative;
+}
+
+.app-frame .settings-center-card .theme-preview::before,
+.settings-center-page .modules-list-panel::after,
+.settings-summary::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  width: 1px;
+  background: var(--line-strong);
+  pointer-events: none;
+}
+
+.app-frame .settings-center-card .theme-preview::before,
+.settings-summary::before {
+  left: 0;
+}
+
+.settings-center-page .modules-list-panel::after {
+  right: 0;
+}
+
+.settings-center-page .modules-detail-panel {
+  padding: 0;
+}
+
+.settings-center-page .module-detail__body {
+  margin-right: 8px;
+}
+
+/* Scrollbars inside settings cards: thin, rounded and inset from the divider. */
+.settings-center-card .settings-main,
+.settings-center-page .theme-layout > .theme-panel,
+.settings-center-page .modules-list,
+.settings-center-page .module-detail__body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-300) transparent;
+}
+
+.settings-center-card .settings-main::-webkit-scrollbar,
+.settings-center-page .theme-layout > .theme-panel::-webkit-scrollbar,
+.settings-center-page .modules-list::-webkit-scrollbar,
+.settings-center-page .module-detail__body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.settings-center-card .settings-main::-webkit-scrollbar-thumb,
+.settings-center-page .theme-layout > .theme-panel::-webkit-scrollbar-thumb,
+.settings-center-page .modules-list::-webkit-scrollbar-thumb,
+.settings-center-page .module-detail__body::-webkit-scrollbar-thumb {
+  background: var(--ink-300);
+  border-radius: 999px;
+}
+
+.settings-center-card .settings-main::-webkit-scrollbar-thumb:hover,
+.settings-center-page .theme-layout > .theme-panel::-webkit-scrollbar-thumb:hover,
+.settings-center-page .modules-list::-webkit-scrollbar-thumb:hover,
+.settings-center-page .module-detail__body::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-400);
+}
+
+.settings-center-page .appearance-panel,
+.settings-center-page .settings-panel {
+  min-height: 0;
+}
+
+/* ---------- Global settings layout ---------- */
+
+.settings-center-page .settings-panel--center {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.settings-grid {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 252px;
+  gap: 0;
+}
+
+.settings-main {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: 8px;
+  padding: 18px 18px 18px 20px;
+}
+
+.settings-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: settingsCenterPanelIn 190ms var(--ease-out) both;
+}
+
+@keyframes settingsCenterPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-summary {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 18px 20px;
+}
+
+.settings-summary__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-summary__head strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.settings-summary__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.settings-summary__status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.settings-summary__status.is-saving {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.settings-summary__list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.settings-summary__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-500);
+}
+
+.settings-summary__item strong {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-800);
+  text-align: right;
+}
+
+.settings-summary__divider {
+  height: 1px;
+  background: var(--line);
+}
+
+.settings-summary__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-500);
+}
+
+.settings-summary__note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+/* ---------- Bottom capsule navigation ---------- */
+
+.settings-center-nav {
+  --settings-center-tab-w: 102px;
+  --settings-center-tab-gap: 2px;
+  position: relative;
+  flex: 0 0 auto;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--settings-center-tab-gap);
+  height: 46px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--gp-float-bg);
+  border: 1px solid var(--gp-float-border);
+  box-shadow: var(--gp-highlight), var(--gp-float-shadow);
+  -webkit-backdrop-filter: blur(var(--gp-float-blur)) saturate(var(--theme-glass-sat, 1.45));
+  backdrop-filter: blur(var(--gp-float-blur)) saturate(var(--theme-glass-sat, 1.45));
+  isolation: isolate;
+  z-index: 4;
+}
+
+.settings-center-nav__thumb {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: var(--settings-center-tab-w);
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: var(--gp-thumb-bg);
+  box-shadow: 0 4px 12px -4px rgba(52, 63, 100, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  transform: translate3d(
+    calc(var(--settings-center-index, 0) * (var(--settings-center-tab-w) + var(--settings-center-tab-gap))),
+    -50%,
+    0
+  );
+  transition: transform 240ms var(--ease-out);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.settings-center-nav__tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: var(--settings-center-tab-w);
+  height: 38px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  color: var(--ink-600);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 140ms var(--ease-soft), transform 100ms var(--ease-out);
+}
+
+.settings-center-nav__tab:active {
+  transform: scale(0.96);
+}
+
+.settings-center-nav__tab svg {
+  flex: 0 0 auto;
+  color: var(--ink-500);
+  transition: color 140ms var(--ease-soft);
+}
+
+.settings-center-nav__tab:hover:not(.is-active) {
+  color: var(--ink-900);
+}
+
+.settings-center-nav__tab:hover:not(.is-active) svg {
+  color: var(--ink-700);
+}
+
+.settings-center-nav__tab.is-active {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.settings-center-nav__tab.is-active svg {
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .app-frame .settings-center-nav__thumb {
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+:root[data-theme="dark"] .settings-center-card .settings-main,
+:root[data-theme="dark"] .settings-center-page .theme-layout > .theme-panel,
+:root[data-theme="dark"] .settings-center-page .modules-list,
+:root[data-theme="dark"] .settings-center-page .module-detail__body {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+:root[data-theme="dark"] .settings-center-card .settings-main::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .settings-center-page .theme-layout > .theme-panel::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .settings-center-page .modules-list::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .settings-center-page .module-detail__body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 820px) {
+  .settings-center-shell {
+    padding: 8px 14px 14px;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .settings-main {
+    overflow: visible;
+    margin-right: 0;
+  }
+
+  .settings-center-page .theme-layout > .theme-panel,
+  .settings-center-page .module-detail__body {
+    margin-right: 0;
+  }
+
+  .app-frame .settings-center-card .theme-preview::before,
+  .settings-center-page .modules-list-panel::after,
+  .settings-summary::before {
+    display: none;
+  }
+
+  .settings-summary {
+    border-top: 1px solid var(--line);
+  }
+
+  .settings-center-page .theme-layout.settings-center-card,
+  .settings-center-page .modules-layout.settings-center-card {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .app-frame .settings-center-card .theme-preview {
+    border-top: 1px solid var(--line);
+  }
+
+  .app-frame .settings-center-card .modules-list-panel {
+    border-bottom: 1px solid var(--line);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-center-page > *,
+  .settings-tab-panel,
+  .settings-center-nav__thumb,
+  .settings-center-nav__tab,
+  .settings-center-nav__tab svg {
+    animation: none;
+    transition: none;
+  }
+}

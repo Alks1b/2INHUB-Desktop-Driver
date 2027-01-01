@@ -1,0 +1,69 @@
+{
+  "id": "twoinhub.diagnostics",
+  "displayName": {
+    "zh": "2InHub 诊断",
+    "en": "2InHub Diagnostics"
+  },
+  "description": {
+    "zh": "只读设备诊断模块：采集运行环境、模块/协调状态、HID 枚举、G5/S99 只读身份探测、258A 系列（G5 / K98Pro）安全查询（身份 / 配置 / 电量 / 键位表，结果追加到 diagnostics/queries.jsonl）、按键听测日志以及全局主进程/S99 模块持久化日志尾部，可导出 JSON 供排查未真机验证的型号。不会写入键盘灯光、配置、宏或键位。",
+    "en": "Read-only diagnostics module: collects runtime environment, module/coordination state, HID enumeration, G5/S99 read-only identity probes, safe 258A-family (G5 / K98Pro) GET queries (identity / config / battery / keymap, appended to diagnostics/queries.jsonl), key-listen logs and tails of persistent global/module log files into an exportable JSON report. Never writes lighting, config, macros or keymaps."
+  },
+  "version": "0.1.0",
+  "sdk": "1.0",
+  "kind": "diagnostic",
+  "enabled": true,
+  "capabilities": [
+    "diagnostics"
+  ],
+  "capabilityDetails": [
+    {
+      "label": "设备诊断",
+      "value": "设备诊断",
+      "tags": [
+        "只读采集",
+        "HID 枚举",
+        "身份回包",
+        "安全查询",
+        "键位表",
+        "听键测试",
+        "持久化日志",
+        "导出 JSON"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "label": "用途",
+      "value": "为尚未真机验证的键盘模块收集排查日志"
+    },
+    {
+      "label": "访问范围",
+      "value": "只读：不写键盘灯效 / 配置 / 宏 / 键位"
+    }
+  ],
+  "openSource": [
+    {
+      "name": "Lucide Icons (lucide-react)",
+      "license": "ISC",
+      "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "note": "部分图标源自 Feather，MIT License，Copyright (c) 2013-present Cole Bemis",
+      "url": "https://github.com/lucide-icons/lucide"
+    }
+  ],
+  "frontend": {
+    "entry": "frontend/diagnostic.js",
+    "style": "frontend/diagnostic.css"
+  },
+  "backend": {
+    "entry": "backend/backend.cjs"
+  },
+  "presentation": {
+    "defaultSkinIndex": 0,
+    "skins": []
+  },
+  "permissions": [
+    "hid.read",
+    "storage.self"
+  ],
+  "hidFilters": []
+}

@@ -1,0 +1,188 @@
+{
+  "id": "twoinhub.keyboard.vgn.s99",
+  "displayName": {
+    "zh": "VGN S99",
+    "en": "VGN S99"
+  },
+  "description": {
+    "zh": "VGN S99 键盘功能模块，支持 USB 有线 / 2.4G 无线双模连接。",
+    "en": "Keyboard feature module for the VGN S99 with USB wired / 2.4G wireless dual-mode support."
+  },
+  "version": "0.1.2",
+  "sdk": "1.0",
+  "kind": "keyboard",
+  "enabled": true,
+  "capabilities": [
+    "lighting",
+    "perkey",
+    "remap",
+    "macro",
+    "settings"
+  ],
+  "capabilityDetails": [
+    {
+      "label": "灯光配置",
+      "value": "灯光配置",
+      "tags": [
+        "20 种灯效",
+        "逐键定色",
+        "音乐律动",
+        "GIF 灯效"
+      ]
+    },
+    {
+      "label": "按键指派",
+      "value": "按键指派",
+      "tags": [
+        "改键",
+        "读取恢复",
+        "写入键盘"
+      ]
+    },
+    {
+      "label": "宏编辑",
+      "value": "宏编辑",
+      "tags": [
+        "键鼠录制",
+        "16 宏槽",
+        "同步宏表"
+      ]
+    },
+    {
+      "label": "键盘设置",
+      "value": "键盘设置",
+      "tags": [
+        "Win 锁",
+        "WASD 交换",
+        "MAC 预览"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "label": "适配设备",
+      "value": "VGN S99 · 99 键 · 128 灯位"
+    },
+    {
+      "label": "连接方式",
+      "value": "USB 有线 / 2.4G 无线"
+    }
+  ],
+  "openSource": [
+    {
+      "name": "React / React DOM",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates",
+      "url": "https://github.com/facebook/react"
+    },
+    {
+      "name": "Radix UI Primitives",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2022 WorkOS",
+      "url": "https://github.com/radix-ui/primitives"
+    },
+    {
+      "name": "Lucide Icons (lucide-react)",
+      "license": "ISC",
+      "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "note": "部分图标源自 Feather，MIT License，Copyright (c) 2013-present Cole Bemis",
+      "url": "https://github.com/lucide-icons/lucide"
+    },
+    {
+      "name": "KeyMusic",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2026 Zihium",
+      "note": "参考其 VGN S99 2.4G 音乐律动推流与无线流控思路（0x12 逐帧 RGB888、131 槽 / chunk 56、Stop-and-Wait requestCode ACK、350ms 页超时、1200ms 首次冷却、1300ms cmd 26 探活与 2–5s 退避）；本模块另行按 ATK HUB 流程补写 mode 29→254 前置步骤，且不发送 0x13 结束包",
+      "url": "https://github.com/Zihium/KeyMusic"
+    }
+  ],
+  "frontend": {
+    "entry": "frontend/keyboard.js",
+    "style": "frontend/keyboard.css"
+  },
+  "backend": {
+    "entry": "backend/backend.cjs"
+  },
+  "presentation": {
+    "defaultSkinIndex": 2,
+    "skins": [
+      {
+        "name": "鎏金黑",
+        "color": "#4B5160",
+        "img": "assets/skins/0.webp",
+        "blurb": "墨黑鎏金 · 沉稳配色"
+      },
+      {
+        "name": "斑斓绿",
+        "color": "#719872",
+        "img": "assets/skins/1.webp",
+        "blurb": "斑斓青绿 · 清新通透"
+      },
+      {
+        "name": "远山蓝",
+        "color": "#CEE4EF",
+        "img": "assets/skins/2.webp",
+        "blurb": "远山浅蓝 · 默认配色"
+      },
+      {
+        "name": "菈妮",
+        "color": "#4A5FA1",
+        "img": "assets/skins/3.webp",
+        "blurb": "蓝调暗纹 · 魔女主题"
+      },
+      {
+        "name": "破晓",
+        "color": "#FFD66F",
+        "img": "assets/skins/4.webp",
+        "blurb": "暖金破晓 · 晨曦配色"
+      },
+      {
+        "name": "月夜",
+        "color": "#919190",
+        "img": "assets/skins/5.webp",
+        "blurb": "银灰月夜 · 冷调极简"
+      },
+      {
+        "name": "褪色者",
+        "color": "#171718",
+        "img": "assets/skins/6.webp",
+        "blurb": "暗黑金纹 · 褪色者"
+      },
+      {
+        "name": "水泥灰",
+        "color": "#A1A4A7",
+        "img": "assets/skins/7.webp",
+        "blurb": "水泥灰调 · 冷感极简"
+      },
+      {
+        "name": "矿泥白",
+        "color": "#F1F1F1",
+        "img": "assets/skins/8.webp",
+        "blurb": "矿泥白调 · 黑白碰撞"
+      }
+    ]
+  },
+  "permissions": [
+    "hid.read",
+    "hid.write",
+    "storage.self"
+  ],
+  "hidFilters": [
+    {
+      "vendorId": "0x320F",
+      "productId": "0x5055",
+      "usagePage": "0xFF1C",
+      "usage": "0x92",
+      "role": "command",
+      "required": true
+    },
+    {
+      "vendorId": "0x320F",
+      "productId": "0x5088",
+      "usagePage": "0xFF1C",
+      "usage": "0x92",
+      "role": "command",
+      "required": true
+    }
+  ]
+}

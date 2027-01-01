@@ -1,0 +1,44 @@
+/* KS99-specific overrides.
+   KS99 uses a 19.5u x 6.5u key-unit grid (15u main block + 0.5u gap + 4-column
+   numpad, 3-key top nav row with the rotary knob in the remaining top-right space) inside a 20.74u x 7.52u frame with K98Pro-like 0.62u borders.
+   Module styles are loaded globally by the shell; scope under .ks99-root so the
+   shared K98Pro keyboard rules cannot override the frame or knob placement. */
+
+.ks99-root .kb {
+  aspect-ratio: 20.74 / 7.52;
+}
+
+.ks99-root .kb__board {
+  position: absolute;
+  left: 2.99%;
+  top: 6.78%;
+  width: 94.02%;
+  height: 86.44%;
+}
+
+.ks99-root .kb__knob {
+  position: absolute;
+  left: 95.6%;
+  top: -0.8%;
+  width: 5.64%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--kb-knob-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 0.14cqw rgba(0, 0, 0, 0.28),
+    0 0.08cqw 0.16cqw rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.ks99-root .kb__knob::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 0.2cqw;
+  height: 30%;
+  border-radius: var(--radius-pill);
+  background: #e3e4e5;
+  transform: translateX(-50%) rotate(38deg);
+  transform-origin: 50% 130%;
+}

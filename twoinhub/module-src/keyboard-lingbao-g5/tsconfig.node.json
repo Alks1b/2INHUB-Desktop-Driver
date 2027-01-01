@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "paths": {
+      "@shared/config": ["./shared/config.ts"],
+      "@shared/model-data": ["./shared/model-data.ts"],
+      "@shared/keymap-defaults": ["./shared/keymap-defaults.ts"],
+      "@shared/device": ["./shared/device.ts"],
+      "@shared/gif": ["./shared/gif.ts"],
+      "@shared/macro-file": ["./shared/macro-file.ts"],
+      "@shared/*": ["../../src/shared/*"]
+    }
+  },
+  "include": [
+    "main/**/*.ts",
+    "shared/**/*.ts",
+    "vite.main.config.ts"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "paths": {
+      "@shared/config": ["./module-src/keyboard-k98pro/shared/config.ts"],
+      "@shared/device": ["./module-src/keyboard-k98pro/shared/device.ts"],
+      "@shared/gif": ["./module-src/keyboard-k98pro/shared/gif.ts"],
+      "@shared/keyboard-layout": ["./module-src/keyboard-k98pro/shared/keyboard-layout.ts"],
+      "@shared/macro-file": ["./module-src/keyboard-k98pro/shared/macro-file.ts"],
+      "@shared/*": ["./src/shared/*"],
+      "@/*": ["./module-src/keyboard-k98pro/src/*"]
+    }
+  },
+  "include": [
+    "electron.vite.config.ts",
+    "uno.config.ts",
+    "src/main/**/*.ts",
+    "src/preload/**/*.ts",
+    "src/shared/**/*.ts",
+    "module-src/keyboard-k98pro/main/**/*.ts"
+  ]
+}

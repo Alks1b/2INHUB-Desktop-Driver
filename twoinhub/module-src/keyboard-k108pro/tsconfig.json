@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "paths": {
+      "@/components/ui/*": ["../../src/renderer/src/components/ui/*"],
+      "@/*": ["./src/*"],
+      "@shared/module": ["./shared/module.ts"],
+      "@shared/config": ["./shared/config.ts"],
+      "@shared/device": ["./shared/device.ts"],
+      "@shared/gif": ["./shared/gif.ts"],
+      "@shared/keyboard-layout": ["./shared/keyboard-layout.ts"],
+      "@shared/macro-file": ["./shared/macro-file.ts"],
+      "@shared/*": ["../../src/shared/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/env.d.ts",
+    "vite.config.ts"
+  ]
+}

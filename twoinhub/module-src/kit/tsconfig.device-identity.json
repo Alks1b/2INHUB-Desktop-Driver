@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022"
+    ],
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@shared/device": [
+        "./shared/device.ts"
+      ],
+      "@shared/*": [
+        "../../src/shared/*"
+      ]
+    },
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": [
+    "node/device-identity-runtime.ts",
+    "shared/device-identity.ts",
+    "node/sinowealth-g5-host.ts",
+    "node/sinowealth-g5-device.ts",
+    "node/sinowealth-g5-protocol.ts",
+    "node/sinowealth-g5-identity.ts",
+    "node/sinowealth-g5-entry.ts"
+  ]
+}
