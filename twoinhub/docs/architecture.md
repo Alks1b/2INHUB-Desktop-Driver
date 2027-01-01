@@ -88,7 +88,7 @@
 
 ## 模块机制
 
-- **扫描**：`ModuleService` 扫描内置 `modules/`（开发态在仓库根目录，打包后在 `resources/modules`）和用户目录 `<userData>/modules`；同 ID 的用户模块覆盖内置模块。内置模块的 `extraResources` 清单在 `electron-builder*.yml`，打包后的模块目录须与开发态目录结构一致。各模块均为独立 Node 后端，不携带 DLL。
+- **扫描**：`ModuleService` 扫描内置 `modules/`（开发态在仓库根目录，打包后在 `resources/modules`）和用户目录 `<userData>/modules`；同 ID 的用户模块覆盖内置模块。默认安装包只内置只读诊断模块，键盘/鼠标设备模块以 `.2inmod` 单独分发并从用户目录加载；内置模块的 `extraResources` 清单在 `electron-builder*.yml`，打包后的模块目录须与开发态目录结构一致。各模块均为独立 Node 后端，不携带 DLL。
 - **清单**：每个模块目录提供 `module.json`，声明 `id`、`displayName`、`capabilities`、`frontend`、`backend`、`hidFilters`、`skins`、`openSource` 等。当前模块 ID 采用品牌命名空间 `twoinhub.keyboard.<brand>.<model>`，旧 ID 由 `LEGACY_MODULE_ID_ALIASES` 自动迁移。
 - **启停**：启用/禁用状态保存在 `<userData>/modules-config.json` 的 `disabled` 列表；禁用后卸载后端命令与设备提供者。
 - **后端入口**：模块 `backend/backend.cjs` 导出 `activate(context)`，返回 `{ commands, device, dispose }`；硬件模块各自还输出 `backend/hid-host.cjs` 作为 utilityProcess 入口（共享代码由各 bundle 携带）。`context` 提供 `moduleId`、`moduleDir`、`userDataDir`、`resourcesDir`、`modulesDir`、`repoRoot`、`isPackaged`、`emit`、`emitDeviceChanged`。
@@ -193,7 +193,7 @@ TWOINHUB_TRANSPORT=mock npm run start
 
 ```bash
 cd twoinhub
-# 默认打包（npm run build 后调用 electron-builder；携带清单声明的 Node 模块）
+# 默认打包（npm run build 后调用 electron-builder；仅内置只读诊断模块）
 npm run package
 npm run dist
 
@@ -202,7 +202,7 @@ npm run package:nomodules
 npm run dist:nomodules
 ```
 
-- `electron-builder.yml` 的 `extraResources` 列出 K98Pro、G5、小米鼠标 X1 与 Diagnostics 的 `module.json`、`frontend`、`backend`、`assets`、`data` 等声明资源；S99 使用 `electron-builder.s99.yml`，G5 + KS99 使用 `electron-builder.g5-ks99.yml`。K108Pro 仍为半成品，暂未纳入内置打包清单；无模块配置仅带 `resources/`。共享后端定向构建为 `build:node-modules`（`build:g5-node` 保留为同实现别名）。
+- `electron-builder.yml` 的 `extraResources` 仅内置 Diagnostics 的 `module.json`、`frontend`、`backend`；键盘/鼠标设备模块（K98Pro、G5、小米鼠标 X1、S99、KS99、K108Pro）通过 `npm run pack:modules` 生成 `.2inmod` 单独分发，不随主程序打包。旧的 `electron-builder.s99.yml`、`electron-builder.g5-ks99.yml` 组合配置仍保留作备选；无模块配置仅带 `resources/`。共享后端定向构建为 `build:node-modules`（`build:g5-node` 保留为同实现别名）。
 - `package.json` 的运行时依赖仅保留 `koffi` 与 `loopback-capture`（前端依赖由 Vite 打进渲染包，仍在 devDependencies）。
 - `electronDist` 指向本地 `node_modules/electron/dist`，打包不依赖联网下载 Electron。
 - 打包产物输出到 `release/` 或 `release-nomodules/`（已忽略，不入库）。无模块版本导入 `.2inmod` 后会放进 `<userData>/modules/`，各模块仍只走自身 Node 主机或显式 mock。

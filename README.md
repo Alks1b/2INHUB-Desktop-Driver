@@ -187,6 +187,7 @@ Keyboards and Mice
 前往 [Releases](https://github.com/Alks1b/2INHUB-Desktop-Driver/releases) 下载最新版本安装包并运行即可。
 
 - 首次启动会显示风险提示，写入设备前建议先备份原有配置
+- 主程序安装包仅内置只读诊断模块；键盘/鼠标设备模块以 `.2inmod` 形式单独提供，可在模块管理页导入
 - 从源码开发、构建、测试与离线模拟调试请参阅 [开发与构建说明](twoinhub/README.md)
 
 ## 文档

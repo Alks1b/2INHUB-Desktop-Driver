@@ -4,6 +4,8 @@
   "private": true,
   "productName": "2InHub",
   "description": "2InHub desktop driver framework (Electron + React + TypeScript)",
+  "author": "Alks1b",
+  "homepage": "https://github.com/Alks1b/2INHUB-Desktop-Driver",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

@@ -99,7 +99,7 @@ npm run pack:modules
 # 以构建产物启动
 npm run start
 
-# 打包未装目录 / 安装包（electron-builder.yml 声明的内置 Node 模块）
+# 打包未装目录 / 安装包（默认仅内置只读诊断模块）
 npm run package
 npm run dist
 
@@ -109,6 +109,7 @@ npm run dist:nomodules
 ```
 
 - 打包脚本只做 `npm run build && electron-builder …`，不执行 .NET 发布；`build:node-modules` 与兼容别名 `build:g5-node` 共用定向后端构建脚本（`kit/node/build-g5-enhanced.mjs`，文件名是历史名称），已包含 K98Pro / S99 / KS99 / G5 / K108Pro，随后再构建诊断模块主进程。
+- 默认安装包只内置 `TwoInHub-Diagnostics`；键盘/鼠标设备模块不随主程序分发，用 `npm run pack:modules` 生成 `../modules/*.2inmod` 后单独提供，用户通过模块管理页或双击 `.2inmod` 导入。`electron-builder.s99.yml`、`electron-builder.g5-ks99.yml` 等旧组合配置仍保留作备选。
 - 离线验证：
   - `npm run typecheck`（壳 node/web + K98Pro 模块）
   - `npm run test:device-transport`（10 项）、`npm run test:device-identity`（55 项）
@@ -117,7 +118,7 @@ npm run dist:nomodules
   - S99 协议：`node tests/s99/run.mjs tests/s99/s99-protocol.test.mjs`（30 项）
   - 其它模块类型检查：`npm run typecheck:module:lingbao-g5`、`npm run typecheck:module:k108pro`、`npm run typecheck:module:mouse-xiaomi-x1`、`npm run typecheck:diagnostics`、`npm run typecheck:device-identity`
   - 以上均为离线替身/合成主机/虚拟管道，不启动真实 HID 写入。
-- 无模块安装包输出到 `release-nomodules/2InHub-<version>-win-x64-nomodules.exe`。
+- 默认安装包输出到 `release/2InHub-<version>-win-x64.exe`；无模块安装包输出到 `release-nomodules/2InHub-<version>-win-x64-nomodules.exe`。
 
 ## 调试与运行
 

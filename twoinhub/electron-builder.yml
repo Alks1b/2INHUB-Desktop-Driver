@@ -24,36 +24,8 @@ files:
 extraResources:
   - from: resources
     to: .
-  - from: ../modules/Lingbao-K98Pro-0.1.0/module.json
-    to: modules/Lingbao-K98Pro-0.1.0/module.json
-  - from: ../modules/Lingbao-K98Pro-0.1.0/frontend
-    to: modules/Lingbao-K98Pro-0.1.0/frontend
-  - from: ../modules/Lingbao-K98Pro-0.1.0/backend
-    to: modules/Lingbao-K98Pro-0.1.0/backend
-  - from: ../modules/Lingbao-K98Pro-0.1.0/assets
-    to: modules/Lingbao-K98Pro-0.1.0/assets
-  - from: ../modules/Lingbao-K98Pro-0.1.0/data
-    to: modules/Lingbao-K98Pro-0.1.0/data
-  - from: ../modules/Lingbao-G5-0.1.0/module.json
-    to: modules/Lingbao-G5-0.1.0/module.json
-  - from: ../modules/Lingbao-G5-0.1.0/frontend
-    to: modules/Lingbao-G5-0.1.0/frontend
-  - from: ../modules/Lingbao-G5-0.1.0/backend
-    to: modules/Lingbao-G5-0.1.0/backend
-  - from: ../modules/Lingbao-G5-0.1.0/assets
-    to: modules/Lingbao-G5-0.1.0/assets
-  - from: ../modules/Lingbao-G5-0.1.0/data
-    to: modules/Lingbao-G5-0.1.0/data
-  - from: ../modules/Xiaomi-X1-0.1.0/module.json
-    to: modules/Xiaomi-X1-0.1.0/module.json
-  - from: ../modules/Xiaomi-X1-0.1.0/frontend
-    to: modules/Xiaomi-X1-0.1.0/frontend
-  - from: ../modules/Xiaomi-X1-0.1.0/backend
-    to: modules/Xiaomi-X1-0.1.0/backend
-  - from: ../modules/Xiaomi-X1-0.1.0/assets
-    to: modules/Xiaomi-X1-0.1.0/assets
-
-  # Read-only diagnostics module (environment / HID enumeration / identity probes / key listen).
+  # Device modules are distributed separately as .2inmod packages.
+  # The main installer only bundles the read-only diagnostics module.
   - from: ../modules/TwoInHub-Diagnostics-0.1.0/module.json
     to: modules/TwoInHub-Diagnostics-0.1.0/module.json
   - from: ../modules/TwoInHub-Diagnostics-0.1.0/frontend
@@ -62,6 +34,8 @@ extraResources:
     to: modules/TwoInHub-Diagnostics-0.1.0/backend
 
 asar: true
+
+artifactName: 2InHub-${version}-win-${arch}.${ext}
 
 win:
   target:
@@ -72,6 +46,15 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   deleteAppDataOnUninstall: false
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
+  installerSidebar: resources/installerSidebar.bmp
+  uninstallerSidebar: resources/uninstallerSidebar.bmp
+  installerHeader: resources/installerHeader.bmp
+  installerLanguages:
+    - zh_CN
+  language: "2052"
+  displayLanguageSelector: false
 
 mac:
   target:

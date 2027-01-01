@@ -187,6 +187,7 @@ For full layering rules, directory conventions, and the module mechanism, see [A
 Download the latest installer from [Releases](https://github.com/Alks1b/2INHUB-Desktop-Driver/releases) and run it.
 
 - A risk notice is shown on first launch; back up existing device settings before writing
+- The main installer bundles only the read-only diagnostics module; keyboard and mouse device modules are distributed separately as `.2inmod` packages and can be imported from Module Management
 - For building from source, testing, and offline mock debugging, see the [Development & build guide](twoinhub/README.md) (Simplified Chinese)
 
 ## Documentation
